@@ -1,0 +1,30 @@
+my-portfolio/
+│
+├── public/
+│   ├── favicon.ico
+│
+├── src/
+│   ├── assets/          # images, icons, logos
+│   │   ├── profile.png
+│   │   ├── project1.png
+│
+│   ├── components/      # reusable components
+│   │   ├── Navbar.jsx
+│   │   ├── Footer.jsx
+│   │   ├── Hero.jsx
+│   │   ├── ProjectCard.jsx
+│
+│   ├── sections/        # main page sections
+│   │   ├── Home.jsx
+│   │   ├── About.jsx
+│   │   ├── Projects.jsx
+│   │   ├── Contact.jsx
+│
+│   ├── styles/          # CSS files (optional)
+│   │   ├── global.css
+│
+│   ├── App.jsx          # main component
+│   ├── main.jsx         # entry point
+│
+├── package.json
+├── vite.config.js
