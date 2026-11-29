@@ -1,21 +1,32 @@
 /**
- * Core portfolio identity & navigation data.
- * Populate verified personal details, links, and resume path in Phase 2.
+ * Core portfolio identity, hero presentation, & navigation data.
  */
 export const profile = {
-  brand: "Tirue Soft",
-  initials: "TS",
-  name: "Tirue Soft",
-  role: "Full-Stack Software Engineer",
-  headline: "Building reliable web applications and scalable backend systems.",
+  brand: "Tiruneh G",
+  brandPrimary: "Tiruneh",
+  brandAccent: "G",
+  initials: "TG",
+  name: "Tiruneh Getachew",
+  shortName: "Tiru",
+  role: "Full-Stack Developer",
+  eyebrow: "WELCOME TO MY WORLD",
+  greetingPrefix: "Hello, I'm",
+  greetingName: "Tiru.",
+  headline: "Full-Stack Developer",
   summary:
-    "Focused on full-stack product engineering across frontend interfaces, backend APIs, databases, and system architecture.",
+    "I build modern, responsive, and user-focused web applications. Passionate about turning ideas into practical digital solutions through clean code, creative thinking, and continuous learning.",
+  primaryCtaLabel: "Explore My Projects",
+  secondaryCtaLabel: "Contact Me",
+  photo: "/part4/i1.png",
+  lanyardTag: "TIRUNEH G • FULL-STACK DEV",
   location: "",
   availability: "",
   email: "",
   resumeUrl: "",
+  githubUrl: "https://github.com",
+  linkedinUrl: "https://www.linkedin.com",
   socialLinks: [
-    // Populate verified URLs in Phase 2, e.g.:
+    // Populate verified URLs for upcoming sections, e.g.:
     // { label: "GitHub", href: "https://github.com/username", type: "github" },
     // { label: "LinkedIn", href: "https://linkedin.com/in/username", type: "linkedin" },
   ],
@@ -23,9 +34,9 @@ export const profile = {
 
 export const navigationLinks = [
   { label: "Home", href: "#home" },
-  { label: "Projects", href: "#projects" },
-  { label: "About", href: "#about" },
   { label: "Skills", href: "#skills" },
-  { label: "Experience", href: "#experience" },
+  { label: "Projects", href: "#projects" },
+  { label: "Journey", href: "#journey" },
+  { label: "Resume", href: "#resume" },
   { label: "Contact", href: "#contact" },
 ];

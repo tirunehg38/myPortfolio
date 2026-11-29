@@ -27,11 +27,11 @@ function AmbientParticles({ reducedMotion }) {
     <Points ref={pointsRef} positions={positions} stride={3} frustumCulled={false}>
       <PointMaterial
         transparent
-        color="#64748b"
-        size={0.1}
+        color="#f8d49a"
+        size={0.09}
         sizeAttenuation
         depthWrite={false}
-        opacity={0.28}
+        opacity={0.22}
       />
     </Points>
   );
@@ -43,7 +43,7 @@ export default function ThreeBackground() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-white"
+      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden bg-[#17161e]"
     >
       <Canvas
         dpr={[1, 1.5]}
@@ -53,7 +53,7 @@ export default function ThreeBackground() {
       >
         <AmbientParticles reducedMotion={reducedMotion} />
       </Canvas>
-      <div className="absolute inset-0 bg-white/70" />
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_28%,rgba(166,85,85,0.08),transparent_42%),radial-gradient(circle_at_78%_48%,rgba(248,212,154,0.06),transparent_45%)]" />
     </div>
   );
 }

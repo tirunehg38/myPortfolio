@@ -1,67 +1,249 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Container from "../ui/Container";
 import Button from "../ui/Button";
 import { navigationLinks, profile } from "../../data/profile";
+import { cn } from "../../lib/cn";
+
+function SendIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-3.5 w-3.5"
+    >
+      <path d="M22 2 11 13" />
+      <path d="m22 2-7 20-4-9-9-4Z" />
+    </svg>
+  );
+}
+
+function GitHubIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className="h-4 w-4"
+    >
+      <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+    </svg>
+  );
+}
+
+function LinkedInIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      className="h-4 w-4"
+    >
+      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+    </svg>
+  );
+}
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
+  const [activeHref, setActiveHref] = useState("#home");
+
+  useEffect(() => {
+    const sectionIds = navigationLinks
+      .map((link) => link.href.replace("#", ""))
+      .filter(Boolean);
+
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter(Boolean);
+
+    if (elements.length === 0 || typeof IntersectionObserver === "undefined") {
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target?.id) {
+          setActiveHref(`#${visible[0].target.id}`);
+        }
+      },
+      { rootMargin: "-35% 0px -50% 0px", threshold: [0.1, 0.4, 0.7] }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  const iconBtnClass =
+    "inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-[#252430] text-[#b4b3c0] transition-all duration-200 hover:border-[#f8d49a]/40 hover:bg-[#2c2b39] hover:text-[#f8d49a]";
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
-      <Container as="nav" aria-label="Primary navigation" className="py-3.5">
-        <div className="flex items-center justify-between gap-4">
+    <header className="sticky top-0 z-40 pt-4 sm:pt-5">
+      <Container as="nav" aria-label="Primary navigation">
+        <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-4 rounded-full border border-white/10 bg-[#1b1a23]/90 px-4 py-2.5 shadow-[0_14px_40px_rgba(0,0,0,0.45)] backdrop-blur-md sm:px-6">
           <a
             href="#home"
-            className="inline-flex items-center gap-2.5 text-base font-semibold tracking-tight text-slate-900 transition-colors hover:text-blue-600"
+            onClick={() => setActiveHref("#home")}
+            className="inline-flex shrink-0 items-center gap-1.5 text-base font-extrabold tracking-tight text-white transition-opacity hover:opacity-90"
           >
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-blue-200 bg-blue-50 font-mono text-xs font-semibold text-blue-700">
-              {profile.initials}
-            </span>
-            <span>{profile.brand}</span>
+            <span>{profile.brandPrimary}</span>
+            <span className="text-[#f8d49a]">{profile.brandAccent}</span>
+            <span
+              aria-hidden="true"
+              className="ml-1 inline-block h-2 w-2 rounded-full bg-[#e39b83] shadow-[0_0_10px_#e39b83]"
+            />
           </a>
+
+          <div className="hidden items-center md:flex">
+            <ul className="flex items-center gap-1">
+              {navigationLinks.map(({ label, href }) => {
+                const isActive = activeHref === href;
+                return (
+                  <li key={href}>
+                    <a
+                      href={href}
+                      onClick={() => setActiveHref(href)}
+                      className={cn(
+                        "relative inline-flex items-center rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-all duration-150",
+                        isActive
+                          ? "border border-white/15 bg-[#252430] text-white"
+                          : "border border-transparent text-[#b4b3c0] hover:text-white"
+                      )}
+                    >
+                      {label}
+                      {isActive && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute -bottom-px left-1/2 h-[2px] w-4 -translate-x-1/2 rounded-full bg-[#f8d49a]"
+                        />
+                      )}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+
+            {/* Spaced separator between nav links and right 3 action buttons */}
+            <div className="ml-8 flex items-center gap-2.5 border-l border-white/10 pl-6 lg:ml-14 lg:pl-8">
+              <a
+                href={profile.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub"
+                title="GitHub"
+                className={iconBtnClass}
+              >
+                <GitHubIcon />
+              </a>
+
+              <a
+                href={profile.linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="LinkedIn"
+                title="LinkedIn"
+                className={iconBtnClass}
+              >
+                <LinkedInIcon />
+              </a>
+
+              <Button
+                href="#contact"
+                size="sm"
+                onClick={() => setActiveHref("#contact")}
+                className="ml-0.5 px-4 py-2 text-xs"
+              >
+                <SendIcon />
+                <span>Let&apos;s Talk</span>
+              </Button>
+            </div>
+          </div>
 
           <button
             type="button"
-            className="inline-flex h-10 w-10 flex-col items-center justify-center gap-1.5 rounded-md border border-slate-300 text-slate-700 transition-colors hover:bg-slate-50 md:hidden"
+            className="inline-flex h-9 w-9 flex-col items-center justify-center gap-1.5 rounded-full border border-white/10 bg-[#252430] text-[#f5f5f8] transition-colors hover:border-white/20 md:hidden"
             aria-label="Toggle navigation menu"
             aria-expanded={isOpen}
             aria-controls="primary-navigation"
             onClick={() => setIsOpen((prev) => !prev)}
           >
-            <span className="block h-0.5 w-5 bg-current" />
-            <span className="block h-0.5 w-5 bg-current" />
-            <span className="block h-0.5 w-5 bg-current" />
+            <span className="block h-0.5 w-4 rounded-full bg-current" />
+            <span className="block h-0.5 w-4 rounded-full bg-current" />
+            <span className="block h-0.5 w-4 rounded-full bg-current" />
           </button>
 
-          <div
-            id="primary-navigation"
-            className={`${
-              isOpen ? "block" : "hidden"
-            } absolute left-0 right-0 top-full border-b border-slate-200 bg-white px-4 py-4 shadow-sm md:static md:block md:border-none md:bg-transparent md:p-0 md:shadow-none`}
-          >
-            <ul className="flex flex-col gap-3 md:flex-row md:items-center md:gap-6">
-              {navigationLinks.map(({ label, href }) => (
-                <li key={href}>
+          {isOpen && (
+            <div
+              id="primary-navigation"
+              className="absolute left-0 right-0 top-[calc(100%+0.75rem)] rounded-3xl border border-white/10 bg-[#1b1a23]/95 p-4 shadow-[0_20px_50px_rgba(0,0,0,0.6)] backdrop-blur-md md:hidden"
+            >
+              <ul className="flex flex-col gap-1.5">
+                {navigationLinks.map(({ label, href }) => {
+                  const isActive = activeHref === href;
+                  return (
+                    <li key={href}>
+                      <a
+                        href={href}
+                        onClick={() => {
+                          setActiveHref(href);
+                          setIsOpen(false);
+                        }}
+                        className={cn(
+                          "block rounded-2xl px-4 py-2.5 text-sm font-medium transition-colors",
+                          isActive
+                            ? "border border-white/15 bg-[#252430] text-[#f8d49a]"
+                            : "text-[#b4b3c0] hover:bg-white/5 hover:text-white"
+                        )}
+                      >
+                        {label}
+                      </a>
+                    </li>
+                  );
+                })}
+                <li className="mt-2 flex items-center gap-2.5 border-t border-white/10 pt-3">
                   <a
-                    href={href}
-                    onClick={() => setIsOpen(false)}
-                    className="text-sm font-medium text-slate-600 transition-colors hover:text-blue-600"
+                    href={profile.githubUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="GitHub"
+                    title="GitHub"
+                    className={iconBtnClass}
                   >
-                    {label}
+                    <GitHubIcon />
                   </a>
+                  <a
+                    href={profile.linkedinUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="LinkedIn"
+                    title="LinkedIn"
+                    className={iconBtnClass}
+                  >
+                    <LinkedInIcon />
+                  </a>
+                  <Button
+                    href="#contact"
+                    size="sm"
+                    onClick={() => {
+                      setActiveHref("#contact");
+                      setIsOpen(false);
+                    }}
+                    className="flex-1"
+                  >
+                    <SendIcon />
+                    <span>Let&apos;s Talk</span>
+                  </Button>
                 </li>
-              ))}
-              <li className="md:pl-2">
-                <Button
-                  href="#contact"
-                  size="sm"
-                  onClick={() => setIsOpen(false)}
-                >
-                  Contact
-                </Button>
-              </li>
-            </ul>
-          </div>
+              </ul>
+            </div>
+          )}
         </div>
       </Container>
     </header>

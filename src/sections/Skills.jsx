@@ -1,49 +1,282 @@
+import { useEffect, useMemo, useRef, useState } from "react";
 import Container from "../components/ui/Container";
 import SectionHeading from "../components/ui/SectionHeading";
-import { skillGroups } from "../data/skills";
+import TechIcon from "../components/skills/TechIcon";
+import { competencyLevels, skillsSectionMeta, techStack } from "../data/skills";
+import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
+import { cn } from "../lib/cn";
+
+const ACCENT_STYLES = {
+  peach: {
+    tile: "bg-[#f8d49a]/15 text-[#f8d49a] border-[#f8d49a]/25",
+    value: "text-[#f8d49a]",
+    bar: "bg-gradient-to-r from-[#f8d49a] to-[#fbe0b3]",
+  },
+  coral: {
+    tile: "bg-[#e06c5a]/15 text-[#e06c5a] border-[#e06c5a]/25",
+    value: "text-[#e06c5a]",
+    bar: "bg-gradient-to-r from-[#d96250] to-[#ea8a7b]",
+  },
+  emerald: {
+    tile: "bg-[#22c55e]/15 text-[#22c55e] border-[#22c55e]/25",
+    value: "text-[#22c55e]",
+    bar: "bg-gradient-to-r from-[#16a34a] to-[#4ade80]",
+  },
+};
+
+function TrendIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-5 w-5 text-[#f8d49a]"
+    >
+      <path d="M3 3v18h18" />
+      <path d="m7 14 4-4 3 3 5-6" />
+    </svg>
+  );
+}
+
+function SwapIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="h-3.5 w-3.5"
+    >
+      <path d="m17 2 4 4-4 4" />
+      <path d="M3 6h18" />
+      <path d="m7 22-4-4 4-4" />
+      <path d="M21 18H3" />
+    </svg>
+  );
+}
+
+function buildSeamlessRow(items) {
+  if (items.length === 0) return [];
+  // Ensure short filtered rows still span wider than the viewport before duplicating
+  let filled = [...items];
+  while (filled.length < 7) {
+    filled = [...filled, ...items];
+  }
+  return [...filled, ...filled];
+}
+
+function MarqueeRow({ items, direction }) {
+  const trackItems = useMemo(() => buildSeamlessRow(items), [items]);
+
+  return (
+    <div className="marquee-track overflow-hidden py-1.5">
+      <div
+        className={cn(
+          "flex w-max gap-4 will-change-transform",
+          direction === "left" ? "animate-marquee-left" : "animate-marquee-right"
+        )}
+      >
+        {trackItems.map((skill, idx) => (
+          <div
+            key={`${skill.id}-${idx}`}
+            className="inline-flex shrink-0 items-center gap-2.5 rounded-full border border-white/10 bg-[#22212c]/95 px-5 py-2.5 text-sm font-medium text-[#f5f5f8] shadow-[0_6px_20px_rgba(0,0,0,0.3)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#f8d49a]/45 hover:bg-[#2a2936]"
+          >
+            <TechIcon iconKey={skill.iconKey} className="h-5 w-5 shrink-0" />
+            <span>{skill.name}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function Skills() {
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [reverseDirection, setReverseDirection] = useState(false);
+  const [barsVisible, setBarsVisible] = useState(false);
+  const gridRef = useRef(null);
+  const reducedMotion = usePrefersReducedMotion();
+
+  const categories = useMemo(() => {
+    const unique = Array.from(new Set(techStack.map((item) => item.category)));
+    return ["All", ...unique];
+  }, []);
+
+  const filteredSkills = useMemo(() => {
+    if (selectedCategory === "All") return techStack;
+    return techStack.filter((item) => item.category === selectedCategory);
+  }, [selectedCategory]);
+
+  const { rowOne, rowTwo } = useMemo(() => {
+    const splitIndex = Math.ceil(filteredSkills.length / 2);
+    const first = filteredSkills.slice(0, splitIndex);
+    const second = filteredSkills.slice(splitIndex);
+    return {
+      rowOne: first,
+      rowTwo: second.length > 0 ? second : first,
+    };
+  }, [filteredSkills]);
+
+  useEffect(() => {
+    if (reducedMotion) {
+      return undefined;
+    }
+
+    const node = gridRef.current;
+    if (!node || typeof IntersectionObserver === "undefined") {
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setBarsVisible(true);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.15 }
+    );
+
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [reducedMotion]);
+
+  const showFilledBars = reducedMotion || barsVisible;
+
   return (
-    <section id="skills" className="border-b border-slate-200 bg-white/85 py-20">
+    <section id="skills" className="relative py-20 sm:py-24">
       <Container>
         <SectionHeading
-          eyebrow="Capabilities"
-          title="Technical Stack"
-          description="Core technologies across frontend, backend, databases, APIs, and infrastructure."
+          eyebrow={skillsSectionMeta.eyebrow}
+          title={skillsSectionMeta.title}
+          accentTitle={skillsSectionMeta.accentTitle}
+          description={skillsSectionMeta.description}
         />
 
-        {skillGroups.length > 0 ? (
-          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2">
-            {skillGroups.map(({ category, description, items }) => (
-              <div
+        <p className="mt-6 text-center text-sm font-semibold text-[#f5f5f8] sm:text-base">
+          {skillsSectionMeta.marqueeLead}
+        </p>
+
+        {/* Dynamic category filter + flow direction toggle */}
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+          {categories.map((category) => {
+            const isActive = selectedCategory === category;
+            return (
+              <button
                 key={category}
-                className="rounded-lg border border-slate-200 bg-white p-6 shadow-xs"
-              >
-                <h3 className="text-base font-semibold text-slate-900">
-                  {category}
-                </h3>
-                {description && (
-                  <p className="mt-1 text-sm text-slate-600">{description}</p>
+                type="button"
+                onClick={() => setSelectedCategory(category)}
+                className={cn(
+                  "rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-150",
+                  isActive
+                    ? "border-[#f8d49a] bg-[#f8d49a] text-[#17161e] shadow-[0_4px_16px_rgba(248,212,154,0.22)]"
+                    : "border-white/10 bg-[#201f29]/80 text-[#b4b3c0] hover:border-white/20 hover:text-white"
                 )}
-                <ul className="mt-4 flex flex-wrap gap-2">
-                  {items.map((item) => (
-                    <li
-                      key={item}
-                      className="rounded border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono text-xs text-slate-700"
+              >
+                {category}
+              </button>
+            );
+          })}
+
+          <button
+            type="button"
+            onClick={() => setReverseDirection((prev) => !prev)}
+            className="ml-1 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#223243]/80 px-3.5 py-1.5 text-xs font-semibold text-[#d9e5f0] transition-colors hover:border-[#f8d49a]/40 hover:text-[#f8d49a]"
+            title="Reverse marquee scroll direction"
+          >
+            <SwapIcon />
+            <span>{reverseDirection ? "Flow: L→R / R→L" : "Flow: R→L / L→R"}</span>
+          </button>
+        </div>
+
+        {/* Dual-row opposite scrolling marquee */}
+        <div className="relative mt-8 overflow-hidden rounded-3xl border border-white/[0.06] bg-[#1a1922]/65 py-6 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(248,212,154,0.06),transparent_65%)]"
+          />
+          <div className="relative space-y-3">
+            <MarqueeRow
+              items={rowOne}
+              direction={reverseDirection ? "right" : "left"}
+            />
+            <MarqueeRow
+              items={rowTwo}
+              direction={reverseDirection ? "left" : "right"}
+            />
+          </div>
+        </div>
+
+        {/* Core Competency Levels */}
+        <div ref={gridRef} className="mt-16">
+          <div className="flex items-center justify-center gap-2.5">
+            <TrendIcon />
+            <h3 className="text-xl font-bold tracking-tight text-[#f5f5f8] sm:text-2xl">
+              Core Competency Levels
+            </h3>
+          </div>
+
+          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {competencyLevels.map(({ id, name, level, accent, iconKey }) => {
+              const style = ACCENT_STYLES[accent] ?? ACCENT_STYLES.peach;
+              return (
+                <article
+                  key={id}
+                  className="group rounded-2xl border border-white/10 bg-[#201f29]/90 p-5 shadow-[0_8px_24px_rgba(0,0,0,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#f8d49a]/45 hover:shadow-[0_12px_32px_rgba(248,212,154,0.08)]"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3">
+                      <span
+                        className={cn(
+                          "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border",
+                          style.tile
+                        )}
+                      >
+                        <TechIcon iconKey={iconKey} className="h-5 w-5" />
+                      </span>
+                      <h4 className="text-sm font-semibold leading-snug text-[#f5f5f8]">
+                        {name}
+                      </h4>
+                    </div>
+
+                    <span
+                      className={cn(
+                        "shrink-0 font-mono text-xs font-semibold",
+                        style.value
+                      )}
                     >
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+                      {level}%
+                    </span>
+                  </div>
+
+                  <div
+                    role="progressbar"
+                    aria-label={name}
+                    aria-valuenow={level}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-white/10"
+                  >
+                    <div
+                      className={cn(
+                        "h-full rounded-full transition-all duration-700 ease-out motion-reduce:transition-none",
+                        style.bar
+                      )}
+                      style={{ width: showFilledBars ? `${level}%` : "0%" }}
+                    />
+                  </div>
+                </article>
+              );
+            })}
           </div>
-        ) : (
-          <div className="mt-10 rounded-lg border border-dashed border-slate-300 bg-slate-50 p-6 text-sm text-slate-600">
-            Phase 2 placeholder: Add verified skill groups in{" "}
-            <code>src/data/skills.js</code>.
-          </div>
-        )}
+        </div>
       </Container>
     </section>
   );

@@ -6,11 +6,11 @@ export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-slate-200 bg-slate-50">
-      <Container className="flex flex-col items-start justify-between gap-4 py-8 text-sm text-slate-600 sm:flex-row sm:items-center">
+    <footer className="border-t border-white/10 bg-[#14131a]/80">
+      <Container className="flex flex-col items-start justify-between gap-4 py-6 text-sm text-[#8a8999] sm:flex-row sm:items-center">
         <div>
-          <p className="font-medium text-slate-900">{profile.name}</p>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <p className="font-semibold text-[#f5f5f8]">{profile.name}</p>
+          <p className="mt-0.5 text-xs text-[#8a8999]">
             &copy; {currentYear} {profile.brand}. {profile.role}.
           </p>
         </div>
@@ -19,7 +19,7 @@ export default function Footer() {
           <SocialLinks links={profile.socialLinks} />
           <a
             href="#home"
-            className="text-sm font-medium text-slate-600 transition-colors hover:text-blue-600"
+            className="text-xs font-medium text-[#b4b3c0] transition-colors hover:text-[#f8d49a]"
           >
             Back to top
           </a>
