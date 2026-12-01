@@ -1,0 +1,87 @@
+Drag, swing or click badge to flip
+phone num +251923395144
+email tirunehg38@gmail.com
+linkedin "https://www.linkedin.com/in/tiruneh-getachew?utm_source=share_via&utm_content=profile&utm_medium=member_android"
+
+
+
+//////my journey /////
+
+
+
+Programming & Computer Science Foundations
+Foundation
+Started with C++, developing problem-solving skills and understanding programming fundamentals, data structures, algorithms, and database concepts.
+
+TECHNOLOGIES
+
+C++ Data Structures Algorithms Database Fundamentals MySQL
+ project for training : banck management system 
+
+
+
+Entering Web Development
+Frontend Development
+Moved into web development, learning how to transform ideas into interactive interfaces. Built my first calculator using HTML and CSS, strengthening my understanding of layouts, styling, and user interaction.
+
+TECHNOLOGIES
+
+HTML CSS Bootstrap Tailwind CSS JavaScript
+
+Project: Calculator Application
+  , weather application
+
+
+
+
+Building Interactive Applications
+Frontend Engineering
+Expanded into JavaScript and React, developing more dynamic applications and learning component-based architecture, state management, and responsive interfaces.
+
+Projects:
+ - Food Delivery Application
+- E-commerce Web Application — developed with HTML, CSS, JavaScript, and MySQL as part of my CodeAlpha internship.
+TECHNOLOGIES
+
+JavaScript React Tailwind CSS MySQL
+
+
+
+Expanding into Backend Engineering
+Backend Development
+Went beyond frontend development to understand how applications work behind the scenes. Explored server-side programming, REST APIs, database integration, authentication, and application logic.
+
+Projects:
+- Campus Entry & Exit Management System — developed using React, Tailwind CSS, Node.js, Express.js, and MySQL.
+- Real-Time Chat Application
+TECHNOLOGIES
+
+Node.js Express.js MySQL PostgreSQL 
+
+
+
+Exploring Artificial Intelligence
+REST APIs
+AI & Machine Learning
+
+Expanded my interests into Machine Learning, exploring how data-driven models can identify patterns, generate predictions, and support intelligent software applications.
+
+Started exploring node js with Python-based backend development and FastAPI to integrate intelligent capabilities into applications.
+
+TECHNOLOGIES
+
+node js ,Python Machine Learning FastAPI PostgreSQL
+
+
+
+Building Intelligent Real-World Solutions
+Current Focus
+Developed PulseLink, an AI-powered Blood Supply Intelligence and Emergency Coordination Platform designed to improve blood availability, donor matching, and emergency response coordination.
+
+Combined full-stack development with machine learning and API integration to work toward solving a real-world healthcare coordination problem.
+
+TECHNOLOGIES
+
+React Tailwind CSS Node.js Express.js PostgreSQL FastAPI Machine Learning
+
+Featured Project: PulseLink

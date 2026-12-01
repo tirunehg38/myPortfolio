@@ -151,7 +151,7 @@ export default function Skills() {
   const showFilledBars = reducedMotion || barsVisible;
 
   return (
-    <section id="skills" className="relative py-20 sm:py-24">
+    <section id="skills" className="relative overflow-x-clip py-14 sm:py-24">
       <Container>
         <SectionHeading
           eyebrow={skillsSectionMeta.eyebrow}
@@ -174,7 +174,7 @@ export default function Skills() {
                 type="button"
                 onClick={() => setSelectedCategory(category)}
                 className={cn(
-                  "rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-150",
+                  "rounded-full border px-3 py-1.5 text-xs font-semibold transition-all duration-150 sm:px-3.5",
                   isActive
                     ? "border-[#f8d49a] bg-[#f8d49a] text-[#17161e] shadow-[0_4px_16px_rgba(248,212,154,0.22)]"
                     : "border-white/10 bg-[#201f29]/80 text-[#b4b3c0] hover:border-white/20 hover:text-white"
@@ -188,7 +188,7 @@ export default function Skills() {
           <button
             type="button"
             onClick={() => setReverseDirection((prev) => !prev)}
-            className="ml-1 inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#223243]/80 px-3.5 py-1.5 text-xs font-semibold text-[#d9e5f0] transition-colors hover:border-[#f8d49a]/40 hover:text-[#f8d49a]"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#223243]/80 px-3 py-1.5 text-xs font-semibold text-[#d9e5f0] transition-colors hover:border-[#f8d49a]/40 hover:text-[#f8d49a] sm:ml-1 sm:px-3.5"
             title="Reverse marquee scroll direction"
           >
             <SwapIcon />
@@ -197,7 +197,7 @@ export default function Skills() {
         </div>
 
         {/* Dual-row opposite scrolling marquee */}
-        <div className="relative mt-8 overflow-hidden rounded-3xl border border-white/[0.06] bg-[#1a1922]/65 py-6 [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+        <div className="relative mt-7 overflow-hidden rounded-2xl border border-white/[0.06] bg-[#1a1922]/65 py-4 [mask-image:linear-gradient(to_right,transparent,black_5%,black_95%,transparent)] sm:mt-8 sm:rounded-3xl sm:py-6 sm:[mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(248,212,154,0.06),transparent_65%)]"

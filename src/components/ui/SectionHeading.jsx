@@ -15,7 +15,7 @@ export default function SectionHeading({
           {eyebrow}
         </p>
       )}
-      <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-[#f5f5f8] sm:text-4xl lg:text-5xl">
+      <h2 className="mt-4 text-[1.75rem] font-extrabold tracking-tight text-[#f5f5f8] sm:text-4xl lg:text-5xl">
         {title}
         {accentTitle && (
           <>
