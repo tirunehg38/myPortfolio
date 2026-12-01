@@ -1,123 +1,86 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import { Rocket } from "lucide-react";
 import Container from "../components/ui/Container";
-import SectionHeading from "../components/ui/SectionHeading";
-import ProjectCard from "../components/projects/ProjectCard";
+import ProjectCarousel3D from "../components/projects/ProjectCarousel3D";
 import ProjectModal from "../components/projects/ProjectModal";
-import {
-  INITIAL_VISIBLE_PROJECTS,
-  projectFilterCategories,
-  projects,
-  projectsSectionMeta,
-} from "../data/projects";
-import { cn } from "../lib/cn";
+import { projects, projectsSectionMeta } from "../data/projects";
 
 export default function Projects() {
-  const [selectedCategory, setSelectedCategory] = useState("All");
-  const [showAll, setShowAll] = useState(false);
   const [modalState, setModalState] = useState({
     project: null,
     imageIndex: 0,
   });
 
-  const categories = useMemo(() => {
-    const fromData = new Set(
-      projects.flatMap((p) => p.categories ?? (p.category ? [p.category] : []))
-    );
-    const ordered = projectFilterCategories.filter(
-      (cat) => cat === "All" || fromData.has(cat)
-    );
-    fromData.forEach((cat) => {
-      if (!ordered.includes(cat)) ordered.push(cat);
-    });
-    return ordered;
-  }, []);
-
-  const filteredProjects = useMemo(() => {
-    if (selectedCategory === "All") return projects;
-    return projects.filter((project) => {
-      const tags = project.categories ?? [project.category];
-      return tags.includes(selectedCategory);
-    });
-  }, [selectedCategory]);
-
-  const visibleProjects = showAll
-    ? filteredProjects
-    : filteredProjects.slice(0, INITIAL_VISIBLE_PROJECTS);
-
-  const hasMoreProjects = filteredProjects.length > INITIAL_VISIBLE_PROJECTS;
-
   return (
-    <section id="projects" className="relative overflow-x-clip py-14 sm:py-24">
-      <Container>
-        <SectionHeading
-          eyebrow={projectsSectionMeta.eyebrow}
-          title={projectsSectionMeta.title}
-          accentTitle={projectsSectionMeta.accentTitle}
-          description={projectsSectionMeta.description}
-        />
+    <section
+      id="projects"
+      className="relative overflow-x-clip bg-gradient-to-b from-[#0b0c18]/90 via-[#0e0f1f]/95 to-[#11111d]/90 py-16 sm:py-24"
+    >
+      {/* Top & Bottom Soft Section Blending */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#17161e] to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#17161e] to-transparent"
+      />
 
-        {/* Category Filter Tabs */}
-        {categories.length > 1 && (
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-2 sm:mt-8">
-            {categories.map((category) => {
-              const isActive = selectedCategory === category;
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  onClick={() => {
-                    setSelectedCategory(category);
-                    setShowAll(false);
-                  }}
-                  className={cn(
-                    "cursor-pointer rounded-full border px-4 py-1.5 text-xs font-semibold transition-all duration-150",
-                    isActive
-                      ? "border-[#f8d49a] bg-[#f8d49a] text-[#17161e] shadow-[0_4px_16px_rgba(248,212,154,0.22)]"
-                      : "border-white/10 bg-[#201f29]/85 text-[#b4b3c0] hover:border-white/25 hover:text-white"
-                  )}
-                >
-                  {category}
-                </button>
-              );
-            })}
-          </div>
-        )}
+      {/* Purple & Gold Ambient Stage Lighting */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-1/2 -z-0 h-[520px] w-[92%] max-w-6xl -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(124,58,237,0.22)_0%,rgba(88,28,135,0.14)_38%,transparent_72%)] blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-[18%] top-[28%] -z-0 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(139,92,246,0.2)_0%,transparent_70%)] blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute right-[16%] top-[34%] -z-0 h-72 w-72 rounded-full bg-[radial-gradient(circle,rgba(248,212,154,0.14)_0%,transparent_70%)] blur-3xl"
+      />
 
-        {/* Responsive 3-column Project Showcase Grid */}
-        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:mt-10 lg:grid-cols-3">
-          {visibleProjects.map((project) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              onInspect={(selected, imageIndex) =>
-                setModalState({ project: selected, imageIndex })
-              }
+      <Container className="relative z-10">
+        {/* Section Header matching public/imagesForp.f/projects.png */}
+        <div className="mx-auto max-w-2xl text-center">
+          <div className="flex items-center justify-center gap-4">
+            <span
+              aria-hidden="true"
+              className="hidden h-px w-20 bg-gradient-to-r from-transparent to-[#f8d49a]/45 sm:block"
             />
-          ))}
+            <p className="inline-flex items-center gap-2 rounded-full border border-[#f8d49a]/35 bg-[#171626]/85 px-4 py-1.5 text-xs font-semibold tracking-wide text-[#f8d49a] shadow-[0_4px_20px_rgba(0,0,0,0.45),0_0_24px_rgba(139,92,246,0.18)] backdrop-blur-md">
+              <Rocket className="h-3.5 w-3.5 text-[#f8d49a]" />
+              <span>{projectsSectionMeta.eyebrow}</span>
+            </p>
+            <span
+              aria-hidden="true"
+              className="hidden h-px w-20 bg-gradient-to-l from-transparent to-[#f8d49a]/45 sm:block"
+            />
+          </div>
+
+          <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-[#f5f5f8] sm:text-5xl">
+            {projectsSectionMeta.title}{" "}
+            <span className="text-[#f8d49a]">
+              {projectsSectionMeta.accentTitle}
+            </span>
+          </h2>
+
+          <p className="mt-2.5 text-sm leading-relaxed text-[#b2b1c4] sm:text-base">
+            {projectsSectionMeta.description}
+          </p>
         </div>
 
-        {/* Scalability toggle when 10+ projects are added */}
-        {hasMoreProjects && (
-          <div className="mt-10 flex justify-center">
-            <button
-              type="button"
-              onClick={() => setShowAll((prev) => !prev)}
-              className="cursor-pointer rounded-full border border-[#f8d49a]/35 bg-[#201f29]/90 px-6 py-2.5 text-xs font-semibold text-[#f8d49a] transition-all hover:border-[#f8d49a] hover:bg-[#2a2936]"
-            >
-              {showAll
-                ? "Show Fewer Projects"
-                : `View All ${filteredProjects.length} Projects`}
-            </button>
-          </div>
-        )}
+        {/* 3D Circular Carousel directly beneath subtitle */}
+        <ProjectCarousel3D
+          projects={projects}
+          isModalOpen={Boolean(modalState.project)}
+          onInspect={(selected, imageIndex = 0) =>
+            setModalState({ project: selected, imageIndex })
+          }
+        />
       </Container>
 
       <ProjectModal
-        key={
-          modalState.project
-            ? `${modalState.project.id}-${modalState.imageIndex}`
-            : "closed"
-        }
         project={modalState.project}
         initialImageIndex={modalState.imageIndex}
         onClose={() => setModalState({ project: null, imageIndex: 0 })}

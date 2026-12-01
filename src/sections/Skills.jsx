@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import Container from "../components/ui/Container";
 import SectionHeading from "../components/ui/SectionHeading";
 import TechIcon from "../components/skills/TechIcon";
@@ -97,10 +98,13 @@ function MarqueeRow({ items, direction }) {
   );
 }
 
+const MOBILE_INITIAL_COMPETENCIES = 3;
+
 export default function Skills() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [reverseDirection, setReverseDirection] = useState(false);
   const [barsVisible, setBarsVisible] = useState(false);
+  const [showAllMobile, setShowAllMobile] = useState(false);
   const gridRef = useRef(null);
   const reducedMotion = usePrefersReducedMotion();
 
@@ -224,12 +228,17 @@ export default function Skills() {
           </div>
 
           <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {competencyLevels.map(({ id, name, level, accent, iconKey }) => {
+            {competencyLevels.map(({ id, name, level, accent, iconKey }, idx) => {
               const style = ACCENT_STYLES[accent] ?? ACCENT_STYLES.peach;
+              const hiddenOnMobile =
+                !showAllMobile && idx >= MOBILE_INITIAL_COMPETENCIES;
               return (
                 <article
                   key={id}
-                  className="group rounded-2xl border border-white/10 bg-[#201f29]/90 p-5 shadow-[0_8px_24px_rgba(0,0,0,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#f8d49a]/45 hover:shadow-[0_12px_32px_rgba(248,212,154,0.08)]"
+                  className={cn(
+                    "group rounded-2xl border border-white/10 bg-[#201f29]/90 p-5 shadow-[0_8px_24px_rgba(0,0,0,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#f8d49a]/45 hover:shadow-[0_12px_32px_rgba(248,212,154,0.08)]",
+                    hiddenOnMobile && "hidden sm:block"
+                  )}
                 >
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-3">
@@ -276,6 +285,33 @@ export default function Skills() {
               );
             })}
           </div>
+
+          {competencyLevels.length > MOBILE_INITIAL_COMPETENCIES && (
+            <div className="mt-6 flex justify-center sm:hidden">
+              <button
+                type="button"
+                onClick={() => setShowAllMobile((prev) => !prev)}
+                aria-expanded={showAllMobile}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#f8d49a]/40 bg-[#201f29]/90 px-5 py-2 text-xs font-semibold text-[#f8d49a] shadow-[0_6px_20px_rgba(0,0,0,0.3)] transition-all hover:border-[#f8d49a] hover:bg-[#2a2936]"
+              >
+                {showAllMobile ? (
+                  <>
+                    <span>See Less</span>
+                    <ChevronUp className="h-4 w-4" />
+                  </>
+                ) : (
+                  <>
+                    <span>
+                      See More (
+                      {competencyLevels.length - MOBILE_INITIAL_COMPETENCIES}{" "}
+                      more)
+                    </span>
+                    <ChevronDown className="h-4 w-4" />
+                  </>
+                )}
+              </button>
+            </div>
+          )}
         </div>
       </Container>
     </section>
