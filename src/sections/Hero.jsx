@@ -2,7 +2,7 @@ import { lazy, Suspense } from "react";
 import Container from "../components/ui/Container";
 import Button from "../components/ui/Button";
 import SocialLinks from "../components/ui/SocialLinks";
-import { profile } from "../data/profile";
+import { profile as fallbackProfile } from "../data/profile";
 import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 import { cn } from "../lib/cn";
 
@@ -72,7 +72,7 @@ function PointingHandUpIcon() {
   );
 }
 
-function StaticBadgeFallback() {
+function StaticBadgeFallback({ photo, name }) {
   return (
     <div className="flex h-[390px] w-full flex-col items-center justify-start sm:h-[500px]">
       <div className="h-[78px] w-9 border-x border-dashed border-[#e0c288]/45 bg-gradient-to-b from-[#2f2f38] via-[#24242c] to-[#2e2e37] sm:h-[104px] sm:w-11" />
@@ -81,8 +81,8 @@ function StaticBadgeFallback() {
       <div className="-mt-1.5 z-10 h-4 w-4 rounded-full border-[2.5px] border-[#e7ca8f] sm:h-5 sm:w-5" />
       <div className="-mt-3 h-[250px] w-[228px] overflow-hidden rounded-2xl border border-white/15 bg-[#0f172a] shadow-[0_22px_50px_rgba(0,0,0,0.68)] sm:-mt-3.5 sm:h-[310px] sm:w-[282px]">
         <img
-          src={profile.photo}
-          alt={profile.name}
+          src={photo}
+          alt={name}
           className="h-full w-full object-cover object-top"
         />
       </div>
@@ -90,8 +90,48 @@ function StaticBadgeFallback() {
   );
 }
 
-export default function Hero() {
+export default function Hero({
+  profile: propProfile,
+  socialLinks: propSocialLinks,
+  isLoading = false,
+}) {
   const reducedMotion = usePrefersReducedMotion();
+  const profile = propProfile
+    ? { ...fallbackProfile, ...propProfile }
+    : fallbackProfile;
+
+  const heroLinks = (propSocialLinks || profile.socialLinks || []).filter(
+    (link) => link.placement === "hero" || link.placement === "all"
+  );
+  const heroStats = profile.heroStats || [];
+  const primaryHref = profile.primaryCtaHref || "#projects";
+  const secondaryHref = profile.secondaryCtaHref || "#contact";
+
+  if (isLoading && !propProfile) {
+    return (
+      <section
+        id="home"
+        className="relative flex min-h-[calc(100vh-5.5rem)] items-center overflow-x-clip py-8 sm:py-16 lg:py-20"
+      >
+        <Container>
+          <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-10">
+            <div className="space-y-5 lg:col-span-6">
+              <div className="h-7 w-44 animate-pulse rounded-full bg-white/10" />
+              <div className="h-14 w-3/4 animate-pulse rounded-2xl bg-white/10" />
+              <div className="h-24 w-full max-w-lg animate-pulse rounded-2xl bg-white/10" />
+              <div className="flex gap-3">
+                <div className="h-11 w-40 animate-pulse rounded-full bg-white/10" />
+                <div className="h-11 w-36 animate-pulse rounded-full bg-white/10" />
+              </div>
+            </div>
+            <div className="lg:col-span-6">
+              <div className="mx-auto h-[420px] w-full max-w-[390px] animate-pulse rounded-[24px] border border-white/10 bg-[#1a1922]/85" />
+            </div>
+          </div>
+        </Container>
+      </section>
+    );
+  }
 
   return (
     <section
@@ -121,12 +161,12 @@ export default function Hero() {
             </p>
 
             <div className="mt-7 flex flex-col gap-3 sm:mt-9 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
-              <Button href="#projects" size="md" className="w-full sm:w-auto">
+              <Button href={primaryHref} size="md" className="w-full sm:w-auto">
                 <NodesIcon />
                 <span>{profile.primaryCtaLabel}</span>
               </Button>
               <Button
-                href="#contact"
+                href={secondaryHref}
                 variant="secondary"
                 size="md"
                 className="w-full sm:w-auto"
@@ -139,13 +179,13 @@ export default function Hero() {
             {/* Hero metrics row (33.png) */}
             <div className="mt-8 border-t border-white/10 pt-6 sm:mt-10 sm:pt-7">
               <dl className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap sm:items-center sm:gap-0 sm:gap-y-5">
-                {profile.heroStats.map((stat, idx) => (
+                {heroStats.map((stat, idx) => (
                   <div
                     key={stat.label}
                     className={cn(
                       "flex flex-col",
                       idx > 0 && "border-l border-white/10 pl-3 sm:pl-8",
-                      idx < profile.heroStats.length - 1 && "pr-2 sm:pr-8"
+                      idx < heroStats.length - 1 && "pr-2 sm:pr-8"
                     )}
                   >
                     <dt className="order-2 mt-1 text-[9px] font-semibold uppercase tracking-[0.11em] text-[#8d8c9d] sm:text-[11px] sm:tracking-[0.14em]">
@@ -164,9 +204,9 @@ export default function Hero() {
               </dl>
             </div>
 
-            {profile.socialLinks.length > 0 && (
+            {heroLinks.length > 0 && (
               <div className="mt-8">
-                <SocialLinks links={profile.socialLinks} />
+                <SocialLinks links={heroLinks} />
               </div>
             )}
           </div>
@@ -181,10 +221,25 @@ export default function Hero() {
                 />
 
                 {reducedMotion ? (
-                  <StaticBadgeFallback />
+                  <StaticBadgeFallback photo={profile.photo} name={profile.name} />
                 ) : (
-                  <Suspense fallback={<StaticBadgeFallback />}>
-                    <Lanyard3D fallback={<StaticBadgeFallback />} />
+                  <Suspense
+                    fallback={
+                      <StaticBadgeFallback
+                        photo={profile.photo}
+                        name={profile.name}
+                      />
+                    }
+                  >
+                    <Lanyard3D
+                      profile={profile}
+                      fallback={
+                        <StaticBadgeFallback
+                          photo={profile.photo}
+                          name={profile.name}
+                        />
+                      }
+                    />
                   </Suspense>
                 )}
               </div>

@@ -11,7 +11,7 @@ import {
   useSphericalJoint,
 } from "@react-three/rapier";
 import * as THREE from "three";
-import { profile } from "../../data/profile";
+import { profile as fallbackProfile } from "../../data/profile";
 
 const ROPE_COLLISION_GROUP = interactionGroups([1], []);
 const RIBBON_SEGMENTS = 36;
@@ -296,7 +296,12 @@ function createBackCardTexture(data) {
   return texture;
 }
 
-function BandAndCard({ maxSpeed = 24, minSpeed = 6, onActionFeedback }) {
+function BandAndCard({
+  profile = fallbackProfile,
+  maxSpeed = 24,
+  minSpeed = 6,
+  onActionFeedback,
+}) {
   const gl = useThree((state) => state.gl);
   const band = useRef(null);
   const fixed = useRef(null);
@@ -366,31 +371,40 @@ function BandAndCard({ maxSpeed = 24, minSpeed = 6, onActionFeedback }) {
   const ribbonGeometry = useMemo(() => createRibbonGeometry(), []);
 
   const bandTexture = useMemo(
-    () => createLanyardBandTexture(profile.lanyardTag),
-    []
+    () => createLanyardBandTexture(profile.lanyardTag || fallbackProfile.lanyardTag),
+    [profile.lanyardTag]
   );
 
   // Load the exact image file directly for the front badge face
   const frontTexture = useMemo(() => {
     const loader = new THREE.TextureLoader();
-    const tex = loader.load(profile.photo);
+    loader.setCrossOrigin("anonymous");
+    const tex = loader.load(profile.photo || fallbackProfile.photo);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 8;
     return tex;
-  }, []);
+  }, [profile.photo]);
 
   const backTexture = useMemo(
     () =>
       createBackCardTexture({
-        badgeNumber: profile.badgeNumber,
-        phone: profile.phone,
-        email: profile.email,
-        linkedinHandle: profile.linkedinHandle,
-        qrCode: profile.qrCode,
-        name: profile.name,
-        badgeIssuedText: profile.badgeIssuedText,
+        badgeNumber: profile.badgeNumber || fallbackProfile.badgeNumber,
+        phone: profile.phone || fallbackProfile.phone,
+        email: profile.email || fallbackProfile.email,
+        linkedinHandle: profile.linkedinHandle || fallbackProfile.linkedinHandle,
+        qrCode: profile.qrCode || fallbackProfile.qrCode,
+        name: profile.name || fallbackProfile.name,
+        badgeIssuedText: profile.badgeIssuedText || fallbackProfile.badgeIssuedText,
       }),
-    []
+    [
+      profile.badgeNumber,
+      profile.phone,
+      profile.email,
+      profile.linkedinHandle,
+      profile.qrCode,
+      profile.name,
+      profile.badgeIssuedText,
+    ]
   );
 
   const updateRibbonVertices = useMemo(
@@ -839,7 +853,7 @@ function BandAndCard({ maxSpeed = 24, minSpeed = 6, onActionFeedback }) {
   );
 }
 
-export default function Lanyard3D({ fallback }) {
+export default function Lanyard3D({ profile = fallbackProfile, fallback }) {
   const [feedback, setFeedback] = useState("");
   const timerRef = useRef(null);
 
@@ -884,7 +898,10 @@ export default function Lanyard3D({ fallback }) {
               numInternalPgsIterations={4}
               timeStep={1 / 60}
             >
-              <BandAndCard onActionFeedback={handleActionFeedback} />
+              <BandAndCard
+                profile={profile}
+                onActionFeedback={handleActionFeedback}
+              />
             </Physics>
           </Suspense>
         </Canvas>

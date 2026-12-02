@@ -1,15 +1,31 @@
 import { useState } from "react";
-import { Rocket } from "lucide-react";
+import { RefreshCw, Rocket } from "lucide-react";
 import Container from "../components/ui/Container";
 import ProjectCarousel3D from "../components/projects/ProjectCarousel3D";
 import ProjectModal from "../components/projects/ProjectModal";
-import { projects, projectsSectionMeta } from "../data/projects";
+import { projectsSectionMeta as fallbackMeta } from "../data/projects";
+import { usePublicProjects } from "../hooks/usePortfolioData";
 
-export default function Projects() {
+export default function Projects({
+  projects: propProjects,
+  sectionMeta: propSectionMeta,
+  isLoading: propIsLoading,
+  isError: propIsError,
+  onRetry,
+}) {
   const [modalState, setModalState] = useState({
     project: null,
     imageIndex: 0,
   });
+
+  const shouldFetchSelf = propProjects === undefined;
+  const queryResult = usePublicProjects();
+
+  const projects = shouldFetchSelf ? queryResult.data ?? [] : propProjects;
+  const isLoading = shouldFetchSelf ? queryResult.isLoading : Boolean(propIsLoading);
+  const isError = shouldFetchSelf ? queryResult.isError : Boolean(propIsError);
+  const retryFn = onRetry || queryResult.refetch;
+  const meta = propSectionMeta || fallbackMeta;
 
   return (
     <section
@@ -50,7 +66,7 @@ export default function Projects() {
             />
             <p className="inline-flex items-center gap-2 rounded-full border border-[#f8d49a]/35 bg-[#171626]/85 px-4 py-1.5 text-xs font-semibold tracking-wide text-[#f8d49a] shadow-[0_4px_20px_rgba(0,0,0,0.45),0_0_24px_rgba(139,92,246,0.18)] backdrop-blur-md">
               <Rocket className="h-3.5 w-3.5 text-[#f8d49a]" />
-              <span>{projectsSectionMeta.eyebrow}</span>
+              <span>{meta.eyebrow}</span>
             </p>
             <span
               aria-hidden="true"
@@ -59,25 +75,58 @@ export default function Projects() {
           </div>
 
           <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-[#f5f5f8] sm:text-5xl">
-            {projectsSectionMeta.title}{" "}
-            <span className="text-[#f8d49a]">
-              {projectsSectionMeta.accentTitle}
-            </span>
+            {meta.title}{" "}
+            <span className="text-[#f8d49a]">{meta.accentTitle}</span>
           </h2>
 
           <p className="mt-2.5 text-sm leading-relaxed text-[#b2b1c4] sm:text-base">
-            {projectsSectionMeta.description}
+            {meta.description}
           </p>
         </div>
 
         {/* 3D Circular Carousel directly beneath subtitle */}
-        <ProjectCarousel3D
-          projects={projects}
-          isModalOpen={Boolean(modalState.project)}
-          onInspect={(selected, imageIndex = 0) =>
-            setModalState({ project: selected, imageIndex })
-          }
-        />
+        {isLoading ? (
+          <div className="mx-auto mt-10 flex h-[430px] max-w-4xl items-center justify-center gap-6">
+            {[0, 1, 2].map((idx) => (
+              <div
+                key={idx}
+                className={`h-[390px] w-[265px] animate-pulse rounded-2xl border border-white/10 bg-[#121322]/90 ${
+                  idx !== 1 ? "hidden opacity-60 sm:block" : ""
+                }`}
+              />
+            ))}
+          </div>
+        ) : isError ? (
+          <div className="mx-auto mt-10 max-w-md rounded-2xl border border-[#e06c5a]/30 bg-[#171626]/90 p-6 text-center">
+            <p className="text-sm font-medium text-[#ea8a7b]">
+              Unable to load projects from the server right now.
+            </p>
+            {retryFn && (
+              <button
+                type="button"
+                onClick={() => retryFn()}
+                className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#f8d49a]/40 bg-[#201f29] px-4 py-2 text-xs font-semibold text-[#f8d49a] hover:border-[#f8d49a]"
+              >
+                <RefreshCw className="h-3.5 w-3.5" />
+                <span>Retry</span>
+              </button>
+            )}
+          </div>
+        ) : projects.length === 0 ? (
+          <div className="mx-auto mt-10 max-w-md rounded-2xl border border-white/10 bg-[#171626]/85 p-8 text-center">
+            <p className="text-sm font-medium text-[#b2b1c4]">
+              No published projects are available right now.
+            </p>
+          </div>
+        ) : (
+          <ProjectCarousel3D
+            projects={projects}
+            isModalOpen={Boolean(modalState.project)}
+            onInspect={(selected, imageIndex = 0) =>
+              setModalState({ project: selected, imageIndex })
+            }
+          />
+        )}
       </Container>
 
       <ProjectModal

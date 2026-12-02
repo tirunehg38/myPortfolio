@@ -1,18 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
+import { RefreshCw } from "lucide-react";
 import Container from "../components/ui/Container";
 import SectionHeading from "../components/ui/SectionHeading";
 import Button from "../components/ui/Button";
-import { profile } from "../data/profile";
+import { profile as fallbackProfile } from "../data/profile";
 import {
-  resumeDocument,
-  resumeHighlights,
-  resumeSectionMeta,
+  resumeDocument as fallbackResumeDoc,
+  resumeHighlights as fallbackHighlights,
+  resumeSectionMeta as fallbackMeta,
 } from "../data/resume";
-import {
-  formatFileSize,
-  loadStoredResume,
-  saveStoredResume,
-} from "../lib/resumeStorage";
 import { cn } from "../lib/cn";
 
 const HIGHLIGHT_ACCENTS = {
@@ -151,97 +147,41 @@ function CloseIcon() {
   );
 }
 
-export default function Resume() {
+export default function Resume({
+  profile: propProfile,
+  sectionMeta: propMeta,
+  isLoading = false,
+  isError = false,
+  onRetry,
+}) {
   const [showPreview, setShowPreview] = useState(false);
-  const [attachedResume, setAttachedResume] = useState(null);
   const [statusMessage, setStatusMessage] = useState("");
-  const fileInputRef = useRef(null);
-  const activeBlobUrlRef = useRef("");
 
-  const staticPdfUrl = (resumeDocument.pdfUrl || profile.resumeUrl || "").trim();
+  const profile = propProfile || fallbackProfile;
+  const meta = propMeta || fallbackMeta;
 
-  useEffect(() => {
-    let cancelled = false;
+  if (!isLoading && profile.resumeVisible === false) {
+    return null;
+  }
 
-    loadStoredResume()
-      .then((record) => {
-        if (cancelled || !record?.buffer) return;
-        const blob = new Blob([record.buffer], {
-          type: record.type || "application/pdf",
-        });
-        const url = URL.createObjectURL(blob);
-        activeBlobUrlRef.current = url;
-        setAttachedResume({
-          url,
-          name: record.name,
-          size: record.size,
-        });
-      })
-      .catch(() => {
-        // Ignore IndexedDB unavailability in restricted environments
-      });
-
-    return () => {
-      cancelled = true;
-      if (activeBlobUrlRef.current) {
-        URL.revokeObjectURL(activeBlobUrlRef.current);
-        activeBlobUrlRef.current = "";
-      }
-    };
-  }, []);
-
-  const activePdfUrl = attachedResume?.url || staticPdfUrl;
-  const activeFileName = attachedResume?.name || resumeDocument.pdfFileName;
-  const activeSizeLabel = attachedResume?.size
-    ? formatFileSize(attachedResume.size)
-    : resumeDocument.pdfSizeLabel;
+  const activePdfUrl = (profile.resumeUrl || fallbackResumeDoc.pdfUrl || "").trim();
+  const activeFileName =
+    profile.resumeFileName || fallbackResumeDoc.pdfFileName;
+  const activeSizeLabel =
+    profile.resumeFileSize || fallbackResumeDoc.pdfSizeLabel;
   const hasPdfFile = Boolean(activePdfUrl);
-
-  const handleAttachClick = () => {
-    setStatusMessage("");
-    fileInputRef.current?.click();
-  };
-
-  const handleFileChange = async (event) => {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
-
-    const isPdf =
-      file.type === "application/pdf" ||
-      file.name.toLowerCase().endsWith(".pdf");
-
-    if (!isPdf) {
-      setStatusMessage("Please select a valid PDF file (.pdf).");
-      return;
-    }
-
-    try {
-      setStatusMessage("");
-      const record = await saveStoredResume(file);
-      const blob = new Blob([record.buffer], {
-        type: record.type || "application/pdf",
-      });
-      const nextUrl = URL.createObjectURL(blob);
-
-      if (activeBlobUrlRef.current) {
-        URL.revokeObjectURL(activeBlobUrlRef.current);
-      }
-      activeBlobUrlRef.current = nextUrl;
-
-      setAttachedResume({
-        url: nextUrl,
-        name: record.name,
-        size: record.size,
-      });
-    } catch {
-      setStatusMessage("Could not attach the selected PDF. Please try again.");
-    }
-  };
+  const highlights =
+    profile.resumeHighlights?.length > 0
+      ? profile.resumeHighlights
+      : fallbackHighlights;
+  const ctaHeading =
+    profile.resumeCtaHeading || fallbackResumeDoc.ctaHeading;
+  const ctaDescription =
+    profile.resumeCtaDescription || fallbackResumeDoc.ctaDescription;
 
   const handlePreviewToggle = () => {
     if (!hasPdfFile) {
-      setStatusMessage(resumeDocument.emptyNotice);
+      setStatusMessage("Resume PDF is not currently published.");
       return;
     }
     setStatusMessage("");
@@ -249,180 +189,202 @@ export default function Resume() {
   };
 
   const handleMissingDownload = () => {
-    setStatusMessage(resumeDocument.emptyNotice);
+    setStatusMessage("Resume PDF is not currently published.");
   };
 
   const downloadLabel = activeSizeLabel
-    ? `${resumeDocument.downloadButtonLabel} (${activeSizeLabel})`
-    : resumeDocument.downloadButtonLabel;
+    ? `${fallbackResumeDoc.downloadButtonLabel} (${activeSizeLabel})`
+    : fallbackResumeDoc.downloadButtonLabel;
 
   return (
     <section id="resume" className="relative overflow-x-clip py-14 sm:py-24">
       <Container>
         <SectionHeading
-          eyebrow={resumeSectionMeta.eyebrow}
-          title={resumeSectionMeta.title}
-          accentTitle={resumeSectionMeta.accentTitle}
-          description={resumeSectionMeta.description}
+          eyebrow={meta.eyebrow}
+          title={meta.title}
+          accentTitle={meta.accentTitle}
+          description={meta.description}
         />
 
-        {/* 3 Summary Highlight Cards */}
-        <div className="mx-auto mt-12 grid max-w-5xl grid-cols-1 gap-4 md:grid-cols-3">
-          {resumeHighlights.map(
-            ({ id, eyebrow, title, subtitle, iconKey, accent }) => (
-              <article
-                key={id}
-                className="flex items-start gap-4 rounded-2xl border border-white/10 bg-[#201f29]/90 p-5 shadow-[0_8px_24px_rgba(0,0,0,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#f8d49a]/40"
-              >
-                <span
-                  className={cn(
-                    "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border",
-                    HIGHLIGHT_ACCENTS[accent] ?? HIGHLIGHT_ACCENTS.coral
-                  )}
-                >
-                  <HighlightIcon iconKey={iconKey} />
-                </span>
-
-                <div className="min-w-0">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9b9aab]">
-                    {eyebrow}
-                  </p>
-                  <h3 className="mt-1 text-base font-bold leading-snug text-[#f5f5f8]">
-                    {title}
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[#a8a7b5]">
-                    {subtitle}
-                  </p>
-                </div>
-              </article>
-            )
-          )}
-        </div>
-
-        {/* Central Resume Preview & Download Card */}
-        <div className="mx-auto mt-8 max-w-2xl rounded-2xl border border-white/10 bg-[#201f29]/90 px-6 py-8 text-center shadow-[0_16px_44px_rgba(0,0,0,0.36)] sm:px-10 sm:py-10">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="application/pdf,.pdf"
-            onChange={handleFileChange}
-            className="sr-only"
-            aria-label="Upload resume PDF file"
-          />
-
-          <button
-            type="button"
-            onClick={handleAttachClick}
-            title="Click to attach or change your Resume PDF"
-            aria-label="Attach or change resume PDF"
-            className="mx-auto inline-flex h-12 w-12 cursor-pointer items-center justify-center rounded-xl border border-[#364d64] bg-[#223243]/85 text-[#f8d49a] shadow-inner transition-all duration-200 hover:-translate-y-0.5 hover:border-[#f8d49a]/65 hover:bg-[#2a3e54] hover:shadow-[0_8px_22px_rgba(248,212,154,0.18)]"
-          >
-            <PdfFileIcon />
-          </button>
-
-          <h3 className="mt-5 text-lg font-bold tracking-tight text-[#f5f5f8] sm:text-xl">
-            {resumeDocument.ctaHeading}
-          </h3>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#a8a7b5]">
-            {resumeDocument.ctaDescription}
-          </p>
-
-          {statusMessage && (
-            <p role="alert" className="mt-3 text-xs font-medium text-[#ea8a7b]">
-              {statusMessage}
+        {isLoading ? (
+          <div className="mx-auto mt-12 max-w-5xl space-y-6">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+              {[1, 2, 3].map((idx) => (
+                <div
+                  key={idx}
+                  className="h-28 animate-pulse rounded-2xl border border-white/10 bg-[#201f29]/75"
+                />
+              ))}
+            </div>
+            <div className="mx-auto h-56 max-w-2xl animate-pulse rounded-2xl border border-white/10 bg-[#201f29]/75" />
+          </div>
+        ) : isError ? (
+          <div className="mx-auto mt-10 max-w-md rounded-2xl border border-[#e06c5a]/30 bg-[#201f29]/85 p-6 text-center">
+            <p className="text-sm text-[#ea8a7b]">
+              Unable to load resume information right now.
             </p>
-          )}
-
-          <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-            <Button
-              type="button"
-              size="md"
-              aria-expanded={showPreview && hasPdfFile}
-              aria-controls="resume-preview-panel"
-              onClick={handlePreviewToggle}
-              className="w-full sm:w-auto"
-            >
-              <EyeIcon />
-              <span>
-                {showPreview && hasPdfFile
-                  ? resumeDocument.hidePreviewButtonLabel
-                  : resumeDocument.previewButtonLabel}
-              </span>
-            </Button>
-
-            {hasPdfFile ? (
-              <Button
-                href={activePdfUrl}
-                download={activeFileName}
-                variant="secondary"
-                size="md"
-                className="w-full sm:w-auto"
-              >
-                <DownloadIcon />
-                <span>{downloadLabel}</span>
-              </Button>
-            ) : (
-              <Button
+            {onRetry && (
+              <button
                 type="button"
-                variant="secondary"
-                size="md"
-                onClick={handleMissingDownload}
-                className="w-full sm:w-auto"
+                onClick={() => onRetry()}
+                className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#f8d49a]/40 bg-[#17161e] px-4 py-2 text-xs font-semibold text-[#f8d49a]"
               >
-                <DownloadIcon />
-                <span>{downloadLabel}</span>
-              </Button>
+                <RefreshCw className="h-3.5 w-3.5" />
+                <span>Retry</span>
+              </button>
             )}
           </div>
-        </div>
+        ) : (
+          <>
+            {/* 3 Summary Highlight Cards */}
+            <div className="mx-auto mt-12 grid max-w-5xl grid-cols-1 gap-4 md:grid-cols-3">
+              {highlights.map(
+                ({ id, eyebrow, title, subtitle, iconKey, accent }) => (
+                  <article
+                    key={id}
+                    className="flex items-start gap-4 rounded-2xl border border-white/10 bg-[#201f29]/90 p-5 shadow-[0_8px_24px_rgba(0,0,0,0.28)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#f8d49a]/40"
+                  >
+                    <span
+                      className={cn(
+                        "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border",
+                        HIGHLIGHT_ACCENTS[accent] ?? HIGHLIGHT_ACCENTS.coral
+                      )}
+                    >
+                      <HighlightIcon iconKey={iconKey} />
+                    </span>
 
-        {/* Expandable PDF Preview Panel */}
-        {showPreview && hasPdfFile && (
-          <div
-            id="resume-preview-panel"
-            className="mx-auto mt-8 max-w-4xl overflow-hidden rounded-2xl border border-white/15 bg-[#1b1a23] shadow-[0_24px_64px_rgba(0,0,0,0.55)]"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/10 bg-[#23222e] px-4 py-3 sm:gap-3 sm:px-5 sm:py-3.5">
-              <div className="flex min-w-0 items-center gap-2.5">
-                <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-[#f8d49a]" />
-                <span className="truncate text-xs font-semibold uppercase tracking-[0.14em] text-[#dedde9]">
-                  {activeFileName}
-                </span>
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#9b9aab]">
+                        {eyebrow}
+                      </p>
+                      <h3 className="mt-1 text-base font-bold leading-snug text-[#f5f5f8]">
+                        {title}
+                      </h3>
+                      <p className="mt-1 text-xs leading-relaxed text-[#a8a7b5]">
+                        {subtitle}
+                      </p>
+                    </div>
+                  </article>
+                )
+              )}
+            </div>
+
+            {/* Central Resume Preview & Download Card */}
+            <div className="mx-auto mt-8 max-w-2xl rounded-2xl border border-white/10 bg-[#201f29]/90 px-6 py-8 text-center shadow-[0_16px_44px_rgba(0,0,0,0.36)] sm:px-10 sm:py-10">
+              <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-xl border border-[#364d64] bg-[#223243]/85 text-[#f8d49a] shadow-inner">
+                <PdfFileIcon />
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <a
-                  href={activePdfUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-full border border-white/10 bg-[#2a2936] px-3 py-1 text-xs font-medium text-[#f5f5f8] transition-colors hover:border-[#f8d49a]/40 hover:text-[#f8d49a]"
+              <h3 className="mt-5 text-lg font-bold tracking-tight text-[#f5f5f8] sm:text-xl">
+                {ctaHeading}
+              </h3>
+              <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-[#a8a7b5]">
+                {ctaDescription}
+              </p>
+
+              {statusMessage && (
+                <p
+                  role="alert"
+                  className="mt-3 text-xs font-medium text-[#ea8a7b]"
                 >
-                  Open in New Tab
-                </a>
-                <a
-                  href={activePdfUrl}
-                  download={activeFileName}
-                  className="rounded-full border border-white/10 bg-[#2a2936] px-3 py-1 text-xs font-medium text-[#f5f5f8] transition-colors hover:border-[#f8d49a]/40 hover:text-[#f8d49a]"
-                >
-                  Download
-                </a>
-                <button
+                  {statusMessage}
+                </p>
+              )}
+
+              <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                <Button
                   type="button"
-                  onClick={() => setShowPreview(false)}
-                  aria-label="Close resume preview"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-[#2a2936] text-[#b4b3c0] transition-colors hover:border-white/25 hover:text-white"
+                  size="md"
+                  aria-expanded={showPreview && hasPdfFile}
+                  aria-controls="resume-preview-panel"
+                  onClick={handlePreviewToggle}
+                  className="w-full sm:w-auto"
                 >
-                  <CloseIcon />
-                </button>
+                  <EyeIcon />
+                  <span>
+                    {showPreview && hasPdfFile
+                      ? fallbackResumeDoc.hidePreviewButtonLabel
+                      : fallbackResumeDoc.previewButtonLabel}
+                  </span>
+                </Button>
+
+                {hasPdfFile ? (
+                  <Button
+                    href={activePdfUrl}
+                    download={activeFileName}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    variant="secondary"
+                    size="md"
+                    className="w-full sm:w-auto"
+                  >
+                    <DownloadIcon />
+                    <span>{downloadLabel}</span>
+                  </Button>
+                ) : (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="md"
+                    onClick={handleMissingDownload}
+                    className="w-full sm:w-auto"
+                  >
+                    <DownloadIcon />
+                    <span>{downloadLabel}</span>
+                  </Button>
+                )}
               </div>
             </div>
 
-            <iframe
-              src={activePdfUrl}
-              title={`${profile.name} Resume PDF`}
-              className="h-[460px] w-full bg-white sm:h-[620px] lg:h-[720px]"
-            />
-          </div>
+            {/* Expandable PDF Preview Panel */}
+            {showPreview && hasPdfFile && (
+              <div
+                id="resume-preview-panel"
+                className="mx-auto mt-8 max-w-4xl overflow-hidden rounded-2xl border border-white/15 bg-[#1b1a23] shadow-[0_24px_64px_rgba(0,0,0,0.55)]"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/10 bg-[#23222e] px-4 py-3 sm:gap-3 sm:px-5 sm:py-3.5">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="inline-block h-2 w-2 shrink-0 rounded-full bg-[#f8d49a]" />
+                    <span className="truncate text-xs font-semibold uppercase tracking-[0.14em] text-[#dedde9]">
+                      {activeFileName}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <a
+                      href={activePdfUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="rounded-full border border-white/10 bg-[#2a2936] px-3 py-1 text-xs font-medium text-[#f5f5f8] transition-colors hover:border-[#f8d49a]/40 hover:text-[#f8d49a]"
+                    >
+                      Open in New Tab
+                    </a>
+                    <a
+                      href={activePdfUrl}
+                      download={activeFileName}
+                      className="rounded-full border border-white/10 bg-[#2a2936] px-3 py-1 text-xs font-medium text-[#f5f5f8] transition-colors hover:border-[#f8d49a]/40 hover:text-[#f8d49a]"
+                    >
+                      Download
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => setShowPreview(false)}
+                      aria-label="Close resume preview"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-[#2a2936] text-[#b4b3c0] transition-colors hover:border-white/25 hover:text-white"
+                    >
+                      <CloseIcon />
+                    </button>
+                  </div>
+                </div>
+
+                <iframe
+                  src={activePdfUrl}
+                  title={`${profile.name} Resume PDF`}
+                  className="h-[460px] w-full bg-white sm:h-[620px] lg:h-[720px]"
+                />
+              </div>
+            )}
+          </>
         )}
       </Container>
     </section>

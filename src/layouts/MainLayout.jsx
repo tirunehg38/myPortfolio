@@ -1,11 +1,30 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
 import ScrollToTop from "../components/ui/ScrollToTop";
+import { usePortfolioBootstrap } from "../hooks/usePortfolioData";
 
 const ThreeBackground = lazy(() => import("../components/ThreeBg"));
 
 export default function MainLayout({ children }) {
+  const { data } = usePortfolioBootstrap();
+  const settings = data?.settings;
+
+  useEffect(() => {
+    if (settings?.siteTitle) {
+      document.title = settings.siteTitle;
+    }
+    if (settings?.metaDescription) {
+      let metaTag = document.querySelector('meta[name="description"]');
+      if (!metaTag) {
+        metaTag = document.createElement("meta");
+        metaTag.setAttribute("name", "description");
+        document.head.appendChild(metaTag);
+      }
+      metaTag.setAttribute("content", settings.metaDescription);
+    }
+  }, [settings?.siteTitle, settings?.metaDescription]);
+
   return (
     <div className="relative flex min-h-screen flex-col text-[#f5f5f8]">
       <a
@@ -19,13 +38,21 @@ export default function MainLayout({ children }) {
         <ThreeBackground />
       </Suspense>
 
-      <Navbar />
+      <Navbar
+        profile={data?.profile}
+        socialLinks={data?.socialLinks}
+        settings={settings}
+      />
 
       <main id="main-content" className="flex-1">
         {children}
       </main>
 
-      <Footer />
+      <Footer
+        profile={data?.profile}
+        socialLinks={data?.socialLinks}
+        settings={settings}
+      />
 
       <ScrollToTop />
     </div>

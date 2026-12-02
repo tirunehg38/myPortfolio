@@ -1,7 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Container from "../ui/Container";
 import Button from "../ui/Button";
-import { navigationLinks, profile } from "../../data/profile";
+import {
+  navigationLinks as fallbackNavigationLinks,
+  profile as fallbackProfile,
+} from "../../data/profile";
 import { cn } from "../../lib/cn";
 
 function SendIcon() {
@@ -48,9 +51,68 @@ function LinkedInIcon() {
   );
 }
 
-export default function Navbar() {
+export default function Navbar({
+  profile: propProfile,
+  socialLinks = [],
+  settings,
+}) {
   const [isOpen, setIsOpen] = useState(false);
   const [activeHref, setActiveHref] = useState("#home");
+
+  const profile = propProfile
+    ? { ...fallbackProfile, ...propProfile }
+    : fallbackProfile;
+
+  const navigationLinks = useMemo(() => {
+    const rawLinks =
+      settings?.navigationLabels?.length > 0
+        ? settings.navigationLabels
+        : fallbackNavigationLinks;
+    const visibility = settings?.sectionVisibility;
+    if (!visibility) return rawLinks;
+    return rawLinks.filter((item) => !item.key || visibility[item.key] !== false);
+  }, [settings]);
+
+  const navbarSocialLinks = useMemo(() => {
+    const list = Array.isArray(socialLinks) ? socialLinks : [];
+    const targeted = list.filter(
+      (link) => !link.placement || link.placement === "navbar" || link.placement === "all"
+    );
+    return targeted.length > 0 ? targeted : list;
+  }, [socialLinks]);
+
+  const resolvePlatformUrl = (platformName, fallbackUrl) => {
+    const isTargetUrl = (url = "") => {
+      const lower = url.toLowerCase();
+      if (platformName === "github") return !lower.includes("linkedin.com");
+      if (platformName === "linkedin") return !lower.includes("github.com");
+      return true;
+    };
+
+    const matches = navbarSocialLinks.filter((link) => {
+      const p = link.platform?.toLowerCase() || "";
+      const icon = link.iconKey?.toLowerCase() || "";
+      const label = link.label?.toLowerCase() || "";
+      const url = link.url?.toLowerCase() || "";
+      const matchesIdentity =
+        p === platformName ||
+        icon === platformName ||
+        label === platformName ||
+        url.includes(`${platformName}.com`);
+      return matchesIdentity && Boolean(link.url) && isTargetUrl(link.url);
+    });
+
+    if (matches.length === 0) return fallbackUrl;
+
+    // Prefer a specific profile URL over a bare domain placeholder like "https://github.com"
+    const specific = matches.find(
+      (link) => !/^https?:\/\/(www\.)?(github|linkedin)\.com\/?$/i.test(link.url.trim())
+    );
+    return (specific || matches[0]).url;
+  };
+
+  const githubLink = resolvePlatformUrl("github", profile.githubUrl);
+  const linkedinLink = resolvePlatformUrl("linkedin", profile.linkedinUrl);
 
   useEffect(() => {
     const sectionIds = navigationLinks
@@ -79,7 +141,7 @@ export default function Navbar() {
 
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [navigationLinks]);
 
   const iconBtnClass =
     "inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-[#252430] text-[#b4b3c0] transition-all duration-200 hover:border-[#f8d49a]/40 hover:bg-[#2c2b39] hover:text-[#f8d49a]";
@@ -132,27 +194,31 @@ export default function Navbar() {
 
             {/* Spaced separator between nav links and right 3 action buttons */}
             <div className="ml-8 flex items-center gap-2.5 border-l border-white/10 pl-6 lg:ml-14 lg:pl-8">
-              <a
-                href={profile.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="GitHub"
-                title="GitHub"
-                className={iconBtnClass}
-              >
-                <GitHubIcon />
-              </a>
+              {githubLink && (
+                <a
+                  href={githubLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="GitHub"
+                  title="GitHub"
+                  className={iconBtnClass}
+                >
+                  <GitHubIcon />
+                </a>
+              )}
 
-              <a
-                href={profile.linkedinUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="LinkedIn"
-                title="LinkedIn"
-                className={iconBtnClass}
-              >
-                <LinkedInIcon />
-              </a>
+              {linkedinLink && (
+                <a
+                  href={linkedinLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="LinkedIn"
+                  title="LinkedIn"
+                  className={iconBtnClass}
+                >
+                  <LinkedInIcon />
+                </a>
+              )}
 
               <Button
                 href="#contact"
@@ -208,26 +274,30 @@ export default function Navbar() {
                   );
                 })}
                 <li className="mt-2 flex items-center gap-2.5 border-t border-white/10 pt-3">
-                  <a
-                    href={profile.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="GitHub"
-                    title="GitHub"
-                    className={iconBtnClass}
-                  >
-                    <GitHubIcon />
-                  </a>
-                  <a
-                    href={profile.linkedinUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="LinkedIn"
-                    title="LinkedIn"
-                    className={iconBtnClass}
-                  >
-                    <LinkedInIcon />
-                  </a>
+                  {githubLink && (
+                    <a
+                      href={githubLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="GitHub"
+                      title="GitHub"
+                      className={iconBtnClass}
+                    >
+                      <GitHubIcon />
+                    </a>
+                  )}
+                  {linkedinLink && (
+                    <a
+                      href={linkedinLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="LinkedIn"
+                      title="LinkedIn"
+                      className={iconBtnClass}
+                    >
+                      <LinkedInIcon />
+                    </a>
+                  )}
                   <Button
                     href="#contact"
                     size="sm"

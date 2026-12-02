@@ -175,6 +175,15 @@ export default function ProjectCarousel3D({
   });
 
   const total = projects.length;
+  const safeActiveIndex = total > 0 ? wrapIndex(activeIndex, total) : 0;
+
+  useEffect(() => {
+    if (animControlsRef.current) {
+      animControlsRef.current.stop();
+    }
+    isSnappingRef.current = false;
+    virtualPos.set(0);
+  }, [total, virtualPos]);
 
   const handleCardHoverChange = useCallback((cardId, hovered) => {
     if (hovered) {
@@ -222,14 +231,14 @@ export default function ProjectCarousel3D({
 
   const layout = useMemo(() => {
     if (stageWidth < 560) {
-      const cardWidth = Math.min(236, Math.max(198, stageWidth - 96));
+      const cardWidth = Math.min(264, Math.max(220, stageWidth - 72));
       return {
         cardWidth,
-        cardHeight: 388,
+        cardHeight: 404,
         radius: 540,
         anglePerSlot: 27,
         perspective: 980,
-        stageHeight: 412,
+        stageHeight: 428,
       };
     }
 
@@ -393,7 +402,7 @@ export default function ProjectCarousel3D({
   };
 
   // 4 pagination dots per page
-  const currentPage = Math.floor(activeIndex / PAGE_SIZE);
+  const currentPage = Math.floor(safeActiveIndex / PAGE_SIZE);
   const pageStart = currentPage * PAGE_SIZE;
   const pageProjects = projects.slice(pageStart, pageStart + PAGE_SIZE);
 
@@ -602,7 +611,7 @@ export default function ProjectCarousel3D({
               index={idx}
               total={total}
               virtualPos={virtualPos}
-              isActive={idx === activeIndex}
+              isActive={idx === safeActiveIndex}
               cardWidth={layout.cardWidth}
               cardHeight={layout.cardHeight}
               radius={layout.radius}
@@ -655,7 +664,7 @@ export default function ProjectCarousel3D({
           >
             {pageProjects.map((project, offsetIdx) => {
               const targetIndex = pageStart + offsetIdx;
-              const active = targetIndex === activeIndex;
+              const active = targetIndex === safeActiveIndex;
               return (
                 <button
                   key={project.id}

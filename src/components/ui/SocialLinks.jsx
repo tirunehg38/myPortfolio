@@ -10,18 +10,21 @@ export default function SocialLinks({ links = [], className }) {
       aria-label="Social links"
       className={cn("flex flex-wrap items-center gap-4", className)}
     >
-      {links.map(({ label, href }) => (
-        <li key={href}>
-          <a
-            href={href}
-            target="_blank"
-            rel="noreferrer"
-            className="text-sm font-medium text-slate-600 transition-colors hover:text-blue-600"
-          >
-            {label}
-          </a>
-        </li>
-      ))}
+      {links.map((item) => {
+        const url = item.href || item.url;
+        return (
+          <li key={item.id || url}>
+            <a
+              href={url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-xs font-medium text-[#b4b3c0] transition-colors hover:text-[#f8d49a]"
+            >
+              {item.label}
+            </a>
+          </li>
+        );
+      })}
     </ul>
   );
 }

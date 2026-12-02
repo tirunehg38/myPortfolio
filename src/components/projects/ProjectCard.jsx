@@ -200,9 +200,14 @@ export default function ProjectCard({
           </div>
 
           {/* Footer Actions */}
-          <div className="mt-3 flex items-center gap-2 pt-1.5 sm:mt-4 sm:gap-2.5 sm:pt-2">
+          <div
+            style={{ transform: "translateZ(2px)" }}
+            className="relative z-20 mt-3 flex items-center gap-2 pt-1.5 sm:mt-4 sm:gap-2.5 sm:pt-2"
+          >
             <button
               type="button"
+              onPointerDown={(e) => e.stopPropagation()}
+              onTouchStart={(e) => e.stopPropagation()}
               onClick={(e) => {
                 e.stopPropagation();
                 if (isActive) {
@@ -212,7 +217,7 @@ export default function ProjectCard({
                 }
               }}
               className={cn(
-                "inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-all duration-200",
+                "inline-flex flex-1 touch-manipulation cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-xs font-bold transition-all duration-200 sm:px-4",
                 isActive
                   ? "bg-[#f8d49a] text-[#16151f] shadow-[0_8px_24px_rgba(248,212,154,0.3)] hover:bg-[#fbe0b3]"
                   : "border border-[#f8d49a]/40 bg-[#1a1b2c]/90 text-[#f8d49a] hover:border-[#f8d49a] hover:bg-[#24253b]"
@@ -227,23 +232,27 @@ export default function ProjectCard({
                 href={project.repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onPointerDown={(e) => e.stopPropagation()}
+                onTouchStart={(e) => e.stopPropagation()}
                 onClick={(e) => e.stopPropagation()}
                 aria-label={`Open ${project.title} GitHub repository`}
                 title="GitHub Repository"
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-[#1b1c2d] text-[#f5f5f8] transition-colors hover:border-[#f8d49a]/60 hover:text-[#f8d49a]"
+                className="relative z-20 inline-flex h-9 w-9 shrink-0 touch-manipulation items-center justify-center rounded-full border border-white/15 bg-[#1b1c2d] text-[#f5f5f8] transition-colors hover:border-[#f8d49a]/60 hover:text-[#f8d49a]"
               >
                 <GitHubIcon className="h-4 w-4" />
               </a>
             ) : (
               <button
                 type="button"
+                onPointerDown={(e) => e.stopPropagation()}
+                onTouchStart={(e) => e.stopPropagation()}
                 onClick={(e) => {
                   e.stopPropagation();
                   onInspect(project, imageIndex);
                 }}
                 aria-label={`View ${project.title} repository & project details`}
                 title="View project details"
-                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-[#1b1c2d] text-[#d4d3e0] transition-colors hover:border-[#f8d49a]/60 hover:text-[#f8d49a]"
+                className="relative z-20 inline-flex h-9 w-9 shrink-0 touch-manipulation cursor-pointer items-center justify-center rounded-full border border-white/15 bg-[#1b1c2d] text-[#d4d3e0] transition-colors hover:border-[#f8d49a]/60 hover:text-[#f8d49a]"
               >
                 <GitHubIcon className="h-4 w-4" />
               </button>
