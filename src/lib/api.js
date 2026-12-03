@@ -1,4 +1,28 @@
 const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
+const ADMIN_TOKEN_KEY = "portfolio_admin_token";
+
+export function getAdminToken() {
+  try {
+    return typeof window !== "undefined"
+      ? window.localStorage.getItem(ADMIN_TOKEN_KEY) || ""
+      : "";
+  } catch {
+    return "";
+  }
+}
+
+export function setAdminToken(token) {
+  try {
+    if (typeof window === "undefined") return;
+    if (token) {
+      window.localStorage.setItem(ADMIN_TOKEN_KEY, token);
+    } else {
+      window.localStorage.removeItem(ADMIN_TOKEN_KEY);
+    }
+  } catch {
+    // Ignore storage errors in restricted browser environments
+  }
+}
 
 export class ApiError extends Error {
   constructor(status, message, code = "API_ERROR", details = null) {
@@ -19,6 +43,16 @@ export async function apiRequest(path, options = {}) {
     requestHeaders["Content-Type"] = "application/json";
   }
 
+  if (
+    !requestHeaders.Authorization &&
+    (path.startsWith("/api/admin") || path.startsWith("/api/auth"))
+  ) {
+    const token = getAdminToken();
+    if (token) {
+      requestHeaders.Authorization = `Bearer ${token}`;
+    }
+  }
+
   const response = await fetch(`${API_BASE}${path}`, {
     credentials: "include",
     headers: requestHeaders,
@@ -37,6 +71,9 @@ export async function apiRequest(path, options = {}) {
     : null;
 
   if (!response.ok) {
+    if (response.status === 401 && path !== "/api/auth/login") {
+      setAdminToken("");
+    }
     const errPayload = data?.error || {};
     throw new ApiError(
       response.status,
@@ -62,9 +99,23 @@ export const publicApi = {
 };
 
 export const authApi = {
-  login: (credentials) =>
-    apiRequest("/api/auth/login", { method: "POST", body: credentials }),
-  logout: () => apiRequest("/api/auth/logout", { method: "POST" }),
+  login: async (credentials) => {
+    const data = await apiRequest("/api/auth/login", {
+      method: "POST",
+      body: credentials,
+    });
+    if (data?.token) {
+      setAdminToken(data.token);
+    }
+    return data;
+  },
+  logout: async () => {
+    try {
+      return await apiRequest("/api/auth/logout", { method: "POST" });
+    } finally {
+      setAdminToken("");
+    }
+  },
   me: () => apiRequest("/api/auth/me"),
 };
 
