@@ -55,6 +55,7 @@ export async function apiRequest(path, options = {}) {
 
   const response = await fetch(`${API_BASE}${path}`, {
     credentials: "include",
+    cache: "no-store",
     headers: requestHeaders,
     body:
       body === undefined

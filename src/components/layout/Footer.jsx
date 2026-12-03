@@ -219,10 +219,10 @@ export default function Footer({
         className="pointer-events-none absolute -top-24 left-1/2 h-48 w-[42rem] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(248,212,154,0.07)_0%,transparent_70%)] blur-2xl"
       />
 
-      <Container className="relative z-10 py-12 sm:py-14">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-12 md:gap-8">
+      <Container className="relative z-10 py-8 sm:py-9">
+        <div className="grid grid-cols-1 gap-7 md:grid-cols-12 md:gap-8">
           {/* Column 1: Brand Identity & Social Links */}
-          <div className="md:col-span-5">
+          <div className="md:col-span-4">
             <a
               href={resolveSectionHref("#home")}
               className="inline-flex items-center gap-1.5 text-lg font-extrabold tracking-tight text-white transition-opacity hover:opacity-90"
@@ -235,20 +235,20 @@ export default function Footer({
               />
             </a>
 
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#a8a7b5]">
+            <p className="mt-2.5 max-w-sm text-sm leading-relaxed text-[#a8a7b5]">
               {profile.role} — crafting responsive interfaces, resilient backend
               APIs, and practical full-stack digital products.
             </p>
 
             {availabilityText && (
-              <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-[#22c55e]/25 bg-[#22c55e]/10 px-3 py-1 text-xs font-medium text-[#86efac]">
+              <p className="mt-2.5 inline-flex items-center gap-2 rounded-full border border-[#22c55e]/25 bg-[#22c55e]/10 px-3 py-1 text-xs font-medium text-[#86efac]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#4ade80]" />
                 <span>{availabilityText}</span>
               </p>
             )}
 
             {displaySocialLinks.length > 0 && (
-              <div className="mt-5 flex flex-wrap items-center gap-2.5">
+              <div className="mt-4 flex flex-wrap items-center gap-2">
                 {displaySocialLinks.map((item) => {
                   const url = item.href || item.url;
                   return (
@@ -259,7 +259,7 @@ export default function Footer({
                       rel="noopener noreferrer"
                       aria-label={item.label}
                       title={item.label}
-                      className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#1e1d28] px-3.5 py-2 text-xs font-semibold text-[#e6e5f0] transition-all duration-150 hover:-translate-y-0.5 hover:border-[#f8d49a]/45 hover:bg-[#262534] hover:text-[#f8d49a]"
+                      className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-[#1e1d28] px-3 py-1.5 text-xs font-semibold text-[#e6e5f0] transition-all duration-150 hover:-translate-y-0.5 hover:border-[#f8d49a]/45 hover:bg-[#262534] hover:text-[#f8d49a]"
                     >
                       <SocialPlatformIcon link={item} />
                       <span>{item.label}</span>
@@ -270,34 +270,45 @@ export default function Footer({
             )}
           </div>
 
-          {/* Column 2: Quick Navigation */}
-          <div className="md:col-span-3">
+          {/* Column 2: Quick Navigation (2 columns for compact footer height) */}
+          <div className="md:col-span-4">
             <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#d9a49c]">
               Explore Pages
             </p>
-            <ul className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-1">
+            <ul className="mt-3 grid grid-cols-2 gap-x-5 gap-y-2.5">
               {navigationLinks.map((item) => (
                 <li key={item.href}>
                   <a
                     href={resolveSectionHref(item.href)}
-                    className="group inline-flex items-center gap-2.5 text-sm font-medium text-[#b4b3c0] transition-colors hover:text-[#f8d49a]"
+                    className="group inline-flex items-center gap-2 whitespace-nowrap text-sm font-medium text-[#b4b3c0] transition-colors hover:text-[#f8d49a]"
                   >
                     <NavSectionIcon href={item.href} itemKey={item.key} />
                     <span>{item.label}</span>
                   </a>
                 </li>
               ))}
-              {profile.resumeVisible !== false && profile.resumeUrl && (
+              {profile.resumeVisible !== false && (
                 <li>
-                  <a
-                    href={profile.resumeUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group inline-flex items-center gap-2.5 text-sm font-medium text-[#b4b3c0] transition-colors hover:text-[#f8d49a]"
-                  >
-                    <ArrowUpRight className="h-3.5 w-3.5 text-[#f8d49a]/80" />
-                    <span>Download CV</span>
-                  </a>
+                  {profile.resumeUrl ? (
+                    <a
+                      href={profile.resumeUrl}
+                      download={profile.resumeFileName || "Resume.pdf"}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group inline-flex items-center gap-2 whitespace-nowrap text-sm font-medium text-[#b4b3c0] transition-colors hover:text-[#f8d49a]"
+                    >
+                      <ArrowUpRight className="h-3.5 w-3.5 text-[#f8d49a]/80" />
+                      <span>Download CV</span>
+                    </a>
+                  ) : (
+                    <a
+                      href={resolveSectionHref("#resume")}
+                      className="group inline-flex items-center gap-2 whitespace-nowrap text-sm font-medium text-[#b4b3c0] transition-colors hover:text-[#f8d49a]"
+                    >
+                      <ArrowUpRight className="h-3.5 w-3.5 text-[#f8d49a]/80" />
+                      <span>Download CV</span>
+                    </a>
+                  )}
                 </li>
               )}
             </ul>
@@ -308,7 +319,7 @@ export default function Footer({
             <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#d9a49c]">
               Get In Touch
             </p>
-            <div className="mt-4 space-y-3 text-sm">
+            <div className="mt-3 space-y-2.5 text-sm">
               {contactEmail && (
                 <a
                   href={`mailto:${contactEmail}`}
@@ -342,10 +353,10 @@ export default function Footer({
                 </p>
               )}
 
-              <div className="pt-2">
+              <div className="pt-1">
                 <a
                   href={resolveSectionHref("#contact")}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#f8d49a] px-4 py-2 text-xs font-bold text-[#17161e] shadow-[0_8px_24px_rgba(248,212,154,0.2)] transition-all hover:bg-[#fbe0b3]"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#f8d49a] px-4 py-1.5 text-xs font-bold text-[#17161e] shadow-[0_8px_24px_rgba(248,212,154,0.2)] transition-all hover:bg-[#fbe0b3]"
                 >
                   <Send className="h-3.5 w-3.5" />
                   <span>Send a Message</span>
@@ -356,7 +367,7 @@ export default function Footer({
         </div>
 
         {/* Bottom Copyright & Utility Bar */}
-        <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-6 text-xs text-[#8a8999] sm:flex-row sm:items-center">
+        <div className="mt-7 flex flex-col items-start justify-between gap-3 border-t border-white/10 pt-5 text-xs text-[#8a8999] sm:flex-row sm:items-center">
           <div>
             <p className="font-semibold text-[#f5f5f8]">{primaryTitle}</p>
             <p className="mt-0.5">

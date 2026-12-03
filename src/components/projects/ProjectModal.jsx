@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion as Motion } from "framer-motion";
 import { ExternalLink, X } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { safeExternalHref } from "../../lib/url";
 import GitHubIcon from "./GitHubIcon";
 import ProjectPreviewVisual from "./ProjectPreviewVisual";
 
@@ -9,6 +10,8 @@ function ProjectModalDialog({ project, initialImageIndex, onClose }) {
   const [activeImageIdx, setActiveImageIdx] = useState(initialImageIndex);
   const images = project.images ?? [];
   const activeImage = images[activeImageIdx] ?? images[0];
+  const repoHref = safeExternalHref(project.repoUrl);
+  const demoHref = safeExternalHref(project.demoUrl);
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -172,11 +175,11 @@ function ProjectModalDialog({ project, initialImageIndex, onClose }) {
               </div>
             )}
 
-            {(project.repoUrl || project.demoUrl) && (
+            {(repoHref || demoHref) && (
               <div className="flex flex-wrap items-center gap-3 border-t border-white/10 pt-4">
-                {project.repoUrl && (
+                {repoHref && (
                   <a
-                    href={project.repoUrl}
+                    href={repoHref}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 rounded-xl border border-[#4a6278]/50 bg-[#22303e] px-4 py-2 text-xs font-semibold text-[#dbe7f3] hover:border-[#f8d49a]/50 hover:text-[#f8d49a]"
@@ -185,9 +188,9 @@ function ProjectModalDialog({ project, initialImageIndex, onClose }) {
                     <span>Code Repo</span>
                   </a>
                 )}
-                {project.demoUrl && (
+                {demoHref && (
                   <a
-                    href={project.demoUrl}
+                    href={demoHref}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 rounded-xl border border-[#d88278]/40 bg-[#4b312d] px-4 py-2 text-xs font-semibold text-[#f5c7b8] hover:bg-[#5c3b36]"

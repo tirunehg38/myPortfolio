@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { motion as Motion } from "framer-motion";
-import { ExternalLink, Flame } from "lucide-react";
+import { ExternalLink, Eye, Flame } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { safeExternalHref } from "../../lib/url";
 import GitHubIcon from "./GitHubIcon";
 import ProjectPreviewVisual from "./ProjectPreviewVisual";
 
@@ -19,6 +20,8 @@ export default function ProjectCard({
   const images = project.images ?? [];
   const activeImage = images[imageIndex] ?? images[0];
   const hasMultipleImages = images.length > 1;
+  const repoHref = safeExternalHref(project.repoUrl);
+  const demoHref = safeExternalHref(project.demoUrl);
   const maxVisibleTags = 5;
   const visibleStack = (project.stack ?? []).slice(0, maxVisibleTags);
   const extraStackCount = Math.max(
@@ -223,20 +226,36 @@ export default function ProjectCard({
                   : "border border-[#f8d49a]/40 bg-[#1a1b2c]/90 text-[#f8d49a] hover:border-[#f8d49a] hover:bg-[#24253b]"
               )}
             >
-              <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+              <Eye className="h-3.5 w-3.5 shrink-0" />
               <span>View Project</span>
             </button>
 
-            {project.repoUrl ? (
+            {demoHref && (
               <a
-                href={project.repoUrl}
+                href={demoHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                onPointerDown={(e) => e.stopPropagation()}
+                onTouchStart={(e) => e.stopPropagation()}
+                onClick={(e) => e.stopPropagation()}
+                aria-label={`Open ${project.title} live demo`}
+                title="Live Demo"
+                className="relative z-20 inline-flex h-9 w-9 shrink-0 touch-manipulation items-center justify-center rounded-full border border-white/15 bg-[#1b1c2d] text-[#f5f5f8] transition-colors hover:border-[#f8d49a]/60 hover:text-[#f8d49a]"
+              >
+                <ExternalLink className="h-4 w-4" />
+              </a>
+            )}
+
+            {repoHref ? (
+              <a
+                href={repoHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 onPointerDown={(e) => e.stopPropagation()}
                 onTouchStart={(e) => e.stopPropagation()}
                 onClick={(e) => e.stopPropagation()}
                 aria-label={`Open ${project.title} GitHub repository`}
-                title="GitHub Repository"
+                title={`GitHub Repository: ${repoHref}`}
                 className="relative z-20 inline-flex h-9 w-9 shrink-0 touch-manipulation items-center justify-center rounded-full border border-white/15 bg-[#1b1c2d] text-[#f5f5f8] transition-colors hover:border-[#f8d49a]/60 hover:text-[#f8d49a]"
               >
                 <GitHubIcon className="h-4 w-4" />
@@ -250,9 +269,9 @@ export default function ProjectCard({
                   e.stopPropagation();
                   onInspect(project, imageIndex);
                 }}
-                aria-label={`View ${project.title} repository & project details`}
-                title="View project details"
-                className="relative z-20 inline-flex h-9 w-9 shrink-0 touch-manipulation cursor-pointer items-center justify-center rounded-full border border-white/15 bg-[#1b1c2d] text-[#d4d3e0] transition-colors hover:border-[#f8d49a]/60 hover:text-[#f8d49a]"
+                aria-label={`View ${project.title} details (GitHub link not set)`}
+                title="GitHub link not set — view project details"
+                className="relative z-20 inline-flex h-9 w-9 shrink-0 touch-manipulation cursor-pointer items-center justify-center rounded-full border border-white/10 bg-[#1b1c2d] text-[#9c9bad] transition-colors hover:border-[#f8d49a]/60 hover:text-[#f8d49a]"
               >
                 <GitHubIcon className="h-4 w-4" />
               </button>

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   Check,
+  ExternalLink,
   Eye,
   ImagePlus,
   Loader2,
@@ -11,6 +12,11 @@ import {
   X,
 } from "lucide-react";
 import { cn } from "../../lib/cn";
+import {
+  isValidExternalUrl,
+  normalizeExternalUrl,
+  safeExternalHref,
+} from "../../lib/url";
 
 const CATEGORIES = ["AI & ML", "Full-Stack", "Frontend", "Systems & C++"];
 const PREVIEW_THEMES = ["campus", "food", "ecommerce", "calculator", "bank"];
@@ -126,6 +132,9 @@ export default function ProjectFormModal({
       .map((line) => line.trim())
       .filter(Boolean);
 
+    const normalizedRepoUrl = normalizeExternalUrl(form.repoUrl);
+    const normalizedDemoUrl = normalizeExternalUrl(form.demoUrl);
+
     return {
       title: form.title.trim(),
       ...(form.slug.trim() ? { slug: form.slug.trim().toLowerCase() } : {}),
@@ -139,8 +148,8 @@ export default function ProjectFormModal({
       highlights,
       stack: form.stack,
       previewTheme: form.previewTheme,
-      repoUrl: form.repoUrl.trim(),
-      demoUrl: form.demoUrl.trim(),
+      repoUrl: normalizedRepoUrl ?? form.repoUrl.trim(),
+      demoUrl: normalizedDemoUrl ?? form.demoUrl.trim(),
     };
   };
 
@@ -148,14 +157,15 @@ export default function ProjectFormModal({
     const nextErrors = {};
     if (!form.title.trim()) nextErrors.title = "Project title is required.";
     if (!form.category.trim()) nextErrors.category = "Primary category is required.";
-    if (form.slug.trim() && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(form.slug.trim())) {
+    const cleanSlug = form.slug.trim().toLowerCase();
+    if (cleanSlug && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(cleanSlug)) {
       nextErrors.slug = "Slug may only use lowercase letters, numbers, and hyphens.";
     }
-    if (form.repoUrl.trim() && !/^https?:\/\/.+/i.test(form.repoUrl.trim())) {
-      nextErrors.repoUrl = "GitHub URL must start with http:// or https://";
+    if (!isValidExternalUrl(form.repoUrl)) {
+      nextErrors.repoUrl = "Enter a valid GitHub URL (e.g. https://github.com/username/repo).";
     }
-    if (form.demoUrl.trim() && !/^https?:\/\/.+/i.test(form.demoUrl.trim())) {
-      nextErrors.demoUrl = "Demo URL must start with http:// or https://";
+    if (!isValidExternalUrl(form.demoUrl)) {
+      nextErrors.demoUrl = "Enter a valid Live Demo URL (e.g. https://your-demo.com).";
     }
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
@@ -446,13 +456,35 @@ export default function ProjectFormModal({
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#b4b3c0]">
-                GitHub Repository URL
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="project-repo-url"
+                  className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#b4b3c0]"
+                >
+                  GitHub Repository URL
+                </label>
+                {safeExternalHref(form.repoUrl) && (
+                  <a
+                    href={safeExternalHref(form.repoUrl)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#f8d49a] hover:underline"
+                  >
+                    <span>Test Link</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                )}
+              </div>
               <input
-                type="url"
+                id="project-repo-url"
+                type="text"
+                inputMode="url"
                 value={form.repoUrl}
                 onChange={(e) => handleField("repoUrl", e.target.value)}
+                onBlur={() => {
+                  const normalized = normalizeExternalUrl(form.repoUrl);
+                  if (normalized) handleField("repoUrl", normalized);
+                }}
                 placeholder="https://github.com/..."
                 className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#14131a] px-3.5 py-2.5 text-sm text-[#f5f5f8] focus:border-[#f8d49a]/60 focus:outline-none"
               />
@@ -462,13 +494,35 @@ export default function ProjectFormModal({
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#b4b3c0]">
-                Live Demo URL
-              </label>
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="project-demo-url"
+                  className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-[#b4b3c0]"
+                >
+                  Live Demo URL
+                </label>
+                {safeExternalHref(form.demoUrl) && (
+                  <a
+                    href={safeExternalHref(form.demoUrl)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#f8d49a] hover:underline"
+                  >
+                    <span>Test Link</span>
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                )}
+              </div>
               <input
-                type="url"
+                id="project-demo-url"
+                type="text"
+                inputMode="url"
                 value={form.demoUrl}
                 onChange={(e) => handleField("demoUrl", e.target.value)}
+                onBlur={() => {
+                  const normalized = normalizeExternalUrl(form.demoUrl);
+                  if (normalized) handleField("demoUrl", normalized);
+                }}
                 placeholder="https://..."
                 className="mt-1.5 w-full rounded-xl border border-white/10 bg-[#14131a] px-3.5 py-2.5 text-sm text-[#f5f5f8] focus:border-[#f8d49a]/60 focus:outline-none"
               />

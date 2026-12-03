@@ -4,6 +4,7 @@ import {
   ArrowDown,
   ArrowUp,
   Edit3,
+  ExternalLink,
   Eye,
   EyeOff,
   Flame,
@@ -14,6 +15,8 @@ import {
 } from "lucide-react";
 import { adminApi } from "../../lib/api";
 import { cn } from "../../lib/cn";
+import { safeExternalHref } from "../../lib/url";
+import GitHubIcon from "../projects/GitHubIcon";
 import ProjectModal from "../projects/ProjectModal";
 import ConfirmDialog from "./ConfirmDialog";
 import ProjectFormModal from "./ProjectFormModal";
@@ -80,6 +83,18 @@ export default function ProjectsModule() {
         ? adminApi.updateProject(editingProject.id, payload)
         : adminApi.createProject(payload),
     onSuccess: (res) => {
+      if (res?.project) {
+        queryClient.setQueryData(["admin", "projects"], (prev) => {
+          if (!prev?.projects) return prev;
+          const exists = prev.projects.some((p) => p.id === res.project.id);
+          return {
+            ...prev,
+            projects: exists
+              ? prev.projects.map((p) => (p.id === res.project.id ? res.project : p))
+              : [...prev.projects, res.project],
+          };
+        });
+      }
       invalidateAll();
       toast.success(
         editingProject?.id
@@ -302,6 +317,8 @@ export default function ProjectsModule() {
             <tbody className="divide-y divide-white/8">
               {filteredProjects.map((proj, index) => {
                 const coverImg = proj.images?.[0];
+                const repoHref = safeExternalHref(proj.repoUrl);
+                const demoHref = safeExternalHref(proj.demoUrl);
                 return (
                   <tr
                     key={proj.id}
@@ -357,6 +374,32 @@ export default function ProjectsModule() {
                           <p className="max-w-xs truncate text-xs text-[#8a8999]">
                             {proj.cardSummary || proj.subtitle}
                           </p>
+                          {(repoHref || demoHref) && (
+                            <div className="mt-1 flex flex-wrap items-center gap-2">
+                              {repoHref && (
+                                <a
+                                  href={repoHref}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#b4b3c0] hover:text-[#f8d49a]"
+                                >
+                                  <GitHubIcon className="h-3 w-3" />
+                                  <span>GitHub</span>
+                                </a>
+                              )}
+                              {demoHref && (
+                                <a
+                                  href={demoHref}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 text-[11px] font-medium text-[#b4b3c0] hover:text-[#f8d49a]"
+                                >
+                                  <ExternalLink className="h-3 w-3" />
+                                  <span>Live Demo</span>
+                                </a>
+                              )}
+                            </div>
+                          )}
                         </div>
                       </div>
                     </td>
