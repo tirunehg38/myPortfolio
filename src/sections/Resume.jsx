@@ -227,7 +227,7 @@ export default function Resume({
               <button
                 type="button"
                 onClick={() => onRetry()}
-                className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#f8d49a]/40 bg-[#17161e] px-4 py-2 text-xs font-semibold text-[#f8d49a]"
+                className="btn-hover-glow-dark mt-4 inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#f8d49a]/40 bg-[#17161e] px-4 py-2 text-xs font-semibold text-[#f8d49a]"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 <span>Retry</span>
@@ -355,14 +355,14 @@ export default function Resume({
                       href={activePdfUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="rounded-full border border-white/10 bg-[#2a2936] px-3 py-1 text-xs font-medium text-[#f5f5f8] transition-colors hover:border-[#f8d49a]/40 hover:text-[#f8d49a]"
+                      className="btn-hover-glow-dark rounded-full border border-white/10 bg-[#2a2936] px-3 py-1 text-xs font-medium text-[#f5f5f8]"
                     >
                       Open in New Tab
                     </a>
                     <a
                       href={activePdfUrl}
                       download={activeFileName}
-                      className="rounded-full border border-white/10 bg-[#2a2936] px-3 py-1 text-xs font-medium text-[#f5f5f8] transition-colors hover:border-[#f8d49a]/40 hover:text-[#f8d49a]"
+                      className="btn-hover-glow-dark rounded-full border border-white/10 bg-[#2a2936] px-3 py-1 text-xs font-medium text-[#f5f5f8]"
                     >
                       Download
                     </a>
@@ -370,7 +370,7 @@ export default function Resume({
                       type="button"
                       onClick={() => setShowPreview(false)}
                       aria-label="Close resume preview"
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/10 bg-[#2a2936] text-[#b4b3c0] transition-colors hover:border-white/25 hover:text-white"
+                      className="btn-hover-glow-dark inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-[#2a2936] text-[#b4b3c0]"
                     >
                       <CloseIcon />
                     </button>

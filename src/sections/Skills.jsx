@@ -222,7 +222,7 @@ export default function Skills({
               <button
                 type="button"
                 onClick={() => onRetry()}
-                className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#f8d49a]/40 bg-[#17161e] px-4 py-2 text-xs font-semibold text-[#f8d49a]"
+                className="btn-hover-glow-dark mt-4 inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#f8d49a]/40 bg-[#17161e] px-4 py-2 text-xs font-semibold text-[#f8d49a]"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 <span>Retry</span>
@@ -251,10 +251,10 @@ export default function Skills({
                     type="button"
                     onClick={() => setSelectedCategory(category)}
                     className={cn(
-                      "rounded-full border px-3 py-1.5 text-xs font-semibold transition-all duration-150 sm:px-3.5",
+                      "cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold sm:px-3.5",
                       isActive
-                        ? "border-[#f8d49a] bg-[#f8d49a] text-[#17161e] shadow-[0_4px_16px_rgba(248,212,154,0.22)]"
-                        : "border-white/10 bg-[#201f29]/80 text-[#b4b3c0] hover:border-white/20 hover:text-white"
+                        ? "btn-hover-glow-gold border-[#f8d49a] bg-[#f8d49a] text-[#17161e] shadow-[0_4px_16px_rgba(248,212,154,0.22)]"
+                        : "btn-hover-glow-dark border-white/10 bg-[#201f29]/80 text-[#b4b3c0]"
                     )}
                   >
                     {category}
@@ -265,7 +265,7 @@ export default function Skills({
               <button
                 type="button"
                 onClick={() => setReverseDirection((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#223243]/80 px-3 py-1.5 text-xs font-semibold text-[#d9e5f0] transition-colors hover:border-[#f8d49a]/40 hover:text-[#f8d49a] sm:ml-1 sm:px-3.5"
+                className="btn-hover-glow-dark inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/10 bg-[#223243]/80 px-3 py-1.5 text-xs font-semibold text-[#d9e5f0] sm:ml-1 sm:px-3.5"
                 title="Reverse marquee scroll direction"
               >
                 <SwapIcon />
@@ -374,7 +374,7 @@ export default function Skills({
                       type="button"
                       onClick={() => setShowAllMobile((prev) => !prev)}
                       aria-expanded={showAllMobile}
-                      className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#f8d49a]/40 bg-[#201f29]/90 px-5 py-2 text-xs font-semibold text-[#f8d49a] shadow-[0_6px_20px_rgba(0,0,0,0.3)] transition-all hover:border-[#f8d49a] hover:bg-[#2a2936]"
+                      className="btn-hover-glow-dark inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#f8d49a]/40 bg-[#201f29]/90 px-5 py-2 text-xs font-semibold text-[#f8d49a] shadow-[0_6px_20px_rgba(0,0,0,0.3)]"
                     >
                       {showAllMobile ? (
                         <>

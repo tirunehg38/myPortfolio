@@ -246,7 +246,7 @@ export default function Journey({
               <button
                 type="button"
                 onClick={() => onRetry()}
-                className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#f8d49a]/40 bg-[#17161e] px-4 py-2 text-xs font-semibold text-[#f8d49a]"
+                className="btn-hover-glow-dark mt-4 inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#f8d49a]/40 bg-[#17161e] px-4 py-2 text-xs font-semibold text-[#f8d49a]"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 <span>Retry</span>

@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
+import { motion as Motion } from "framer-motion";
 import Container from "../ui/Container";
 import Button from "../ui/Button";
 import {
   navigationLinks as fallbackNavigationLinks,
   profile as fallbackProfile,
 } from "../../data/profile";
+import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { cn } from "../../lib/cn";
 
 function SendIcon() {
@@ -58,6 +60,7 @@ export default function Navbar({
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [activeHref, setActiveHref] = useState("#home");
+  const reducedMotion = usePrefersReducedMotion();
 
   const profile = propProfile
     ? { ...fallbackProfile, ...propProfile }
@@ -119,32 +122,66 @@ export default function Navbar({
       .map((link) => link.href.replace("#", ""))
       .filter(Boolean);
 
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter(Boolean);
-
-    if (elements.length === 0 || typeof IntersectionObserver === "undefined") {
+    if (sectionIds.length === 0) {
       return undefined;
     }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target?.id) {
-          setActiveHref(`#${visible[0].target.id}`);
-        }
-      },
-      { rootMargin: "-35% 0px -50% 0px", threshold: [0.1, 0.4, 0.7] }
-    );
+    let rafId = 0;
 
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    const updateActiveSection = () => {
+      rafId = 0;
+
+      const sections = sectionIds
+        .map((id) => ({ id, el: document.getElementById(id) }))
+        .filter((item) => Boolean(item.el));
+
+      if (sections.length === 0) return;
+
+      const doc = document.documentElement;
+      const scrollBottom = window.scrollY + window.innerHeight;
+
+      if (window.scrollY < 80) {
+        setActiveHref(`#${sections[0].id}`);
+        return;
+      }
+
+      if (scrollBottom >= doc.scrollHeight - 24) {
+        setActiveHref(`#${sections[sections.length - 1].id}`);
+        return;
+      }
+
+      const anchorY = Math.min(window.innerHeight * 0.36, 320);
+      let currentId = sections[0].id;
+
+      for (const section of sections) {
+        const rect = section.el.getBoundingClientRect();
+        if (rect.top <= anchorY) {
+          currentId = section.id;
+        }
+      }
+
+      setActiveHref(`#${currentId}`);
+    };
+
+    const scheduleUpdate = () => {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(updateActiveSection);
+      }
+    };
+
+    updateActiveSection();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
+
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+    };
   }, [navigationLinks]);
 
   const iconBtnClass =
-    "inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-[#252430] text-[#b4b3c0] transition-all duration-200 hover:border-[#f8d49a]/40 hover:bg-[#2c2b39] hover:text-[#f8d49a]";
+    "btn-hover-glow-dark inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-[#252430] text-[#b4b3c0]";
 
   return (
     <header className="sticky top-0 z-40 pt-4 sm:pt-5">
@@ -173,17 +210,19 @@ export default function Navbar({
                       href={href}
                       onClick={() => setActiveHref(href)}
                       className={cn(
-                        "relative inline-flex items-center rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-all duration-150",
+                        "nav-link-glow relative inline-flex items-center rounded-full px-3.5 py-1.5 text-[13px] font-medium",
                         isActive
-                          ? "border border-white/15 bg-[#252430] text-white"
-                          : "border border-transparent text-[#b4b3c0] hover:text-white"
+                          ? "border border-[#f8d49a]/35 bg-gradient-to-r from-[#f8d49a]/14 via-[#d88278]/12 to-[#8b5cf6]/14 text-white shadow-[0_4px_16px_rgba(248,212,154,0.14)]"
+                          : "border border-transparent text-[#b4b3c0]"
                       )}
                     >
                       {label}
                       {isActive && (
-                        <span
+                        <Motion.span
+                          layoutId={reducedMotion ? undefined : "navbar-active-underline"}
+                          transition={{ type: "spring", stiffness: 380, damping: 32 }}
                           aria-hidden="true"
-                          className="absolute -bottom-px left-1/2 h-[2px] w-4 -translate-x-1/2 rounded-full bg-[#f8d49a]"
+                          className="absolute -bottom-[2px] left-1/2 h-[2.5px] w-7 -translate-x-1/2 rounded-full bg-gradient-to-r from-[#f8d49a] via-[#d88278] to-[#8b5cf6] shadow-[0_0_10px_rgba(248,212,154,0.7)]"
                         />
                       )}
                     </a>
@@ -234,7 +273,7 @@ export default function Navbar({
 
           <button
             type="button"
-            className="inline-flex h-9 w-9 flex-col items-center justify-center gap-1.5 rounded-full border border-white/10 bg-[#252430] text-[#f5f5f8] transition-colors hover:border-white/20 md:hidden"
+            className="btn-hover-glow-dark inline-flex h-9 w-9 flex-col items-center justify-center gap-1.5 rounded-full border border-white/10 bg-[#252430] text-[#f5f5f8] md:hidden"
             aria-label="Toggle navigation menu"
             aria-expanded={isOpen}
             aria-controls="primary-navigation"
@@ -262,13 +301,19 @@ export default function Navbar({
                           setIsOpen(false);
                         }}
                         className={cn(
-                          "block rounded-2xl px-4 py-2.5 text-sm font-medium transition-colors",
+                          "nav-link-glow relative block rounded-2xl border px-4 py-2.5 text-sm font-medium",
                           isActive
-                            ? "border border-white/15 bg-[#252430] text-[#f8d49a]"
-                            : "text-[#b4b3c0] hover:bg-white/5 hover:text-white"
+                            ? "border-[#f8d49a]/35 bg-gradient-to-r from-[#f8d49a]/15 via-[#d88278]/12 to-[#8b5cf6]/15 text-[#fbe0b3]"
+                            : "border-transparent text-[#b4b3c0]"
                         )}
                       >
                         {label}
+                        {isActive && (
+                          <span
+                            aria-hidden="true"
+                            className="mt-1.5 block h-[2px] w-12 rounded-full bg-gradient-to-r from-[#f8d49a] via-[#d88278] to-[#8b5cf6]"
+                          />
+                        )}
                       </a>
                     </li>
                   );

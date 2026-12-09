@@ -63,6 +63,80 @@
   animation-play-state: paused;
 }
 
+@layer components {
+  .btn-hover-glow-gold {
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      background 220ms ease, border-color 220ms ease, box-shadow 220ms ease,
+      color 220ms ease;
+  }
+
+  .btn-hover-glow-gold:hover:not(:disabled) {
+    transform: scale(1.06);
+    background-image: linear-gradient(
+      135deg,
+      #fbe0b3 0%,
+      #f8d49a 48%,
+      #efb198 100%
+    );
+    border-color: rgba(251, 224, 179, 0.95);
+    color: #17161e;
+    box-shadow: 0 12px 30px rgba(248, 212, 154, 0.42),
+      0 0 22px rgba(216, 130, 120, 0.3);
+  }
+
+  .btn-hover-glow-gold:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .btn-hover-glow-dark {
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      background 220ms ease, border-color 220ms ease, box-shadow 220ms ease,
+      color 220ms ease;
+  }
+
+  .btn-hover-glow-dark:hover:not(:disabled) {
+    transform: scale(1.06);
+    background-image: linear-gradient(
+      135deg,
+      rgba(248, 212, 154, 0.24) 0%,
+      rgba(216, 130, 120, 0.22) 52%,
+      rgba(139, 92, 246, 0.28) 100%
+    );
+    border-color: rgba(248, 212, 154, 0.65);
+    color: #fbe0b3;
+    box-shadow: 0 10px 26px rgba(139, 92, 246, 0.26),
+      0 0 18px rgba(248, 212, 154, 0.22);
+  }
+
+  .btn-hover-glow-dark:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .nav-link-glow {
+    transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+      background 220ms ease, border-color 220ms ease, box-shadow 220ms ease,
+      color 220ms ease;
+  }
+
+  .nav-link-glow:hover {
+    transform: scale(1.1);
+    background-image: linear-gradient(
+      135deg,
+      rgba(248, 212, 154, 0.22) 0%,
+      rgba(216, 130, 120, 0.2) 50%,
+      rgba(139, 92, 246, 0.26) 100%
+    );
+    border-color: rgba(248, 212, 154, 0.5);
+    color: #fbe0b3;
+    box-shadow: 0 6px 22px rgba(248, 212, 154, 0.28),
+      0 0 14px rgba(139, 92, 246, 0.22);
+  }
+
+  .nav-link-glow:active {
+    transform: scale(0.98);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -71,5 +145,14 @@
   .animate-marquee-left,
   .animate-marquee-right {
     animation: none;
+  }
+
+  .btn-hover-glow-gold:hover:not(:disabled),
+  .btn-hover-glow-gold:active:not(:disabled),
+  .btn-hover-glow-dark:hover:not(:disabled),
+  .btn-hover-glow-dark:active:not(:disabled),
+  .nav-link-glow:hover,
+  .nav-link-glow:active {
+    transform: none;
   }
 }

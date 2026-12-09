@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion as Motion } from "framer-motion";
 import { ExternalLink, X } from "lucide-react";
 import { cn } from "../../lib/cn";
@@ -24,8 +25,13 @@ function ProjectModalDialog({ project, initialImageIndex, onClose }) {
       }
     };
 
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [images.length, onClose]);
 
   return (
@@ -38,7 +44,7 @@ function ProjectModalDialog({ project, initialImageIndex, onClose }) {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.18 }}
       onClick={onClose}
-      className="fixed inset-0 z-[80] flex items-center justify-center bg-black/80 p-3 backdrop-blur-sm sm:p-6"
+      className="fixed inset-0 z-[120] flex items-center justify-center bg-black/80 p-3 pt-20 backdrop-blur-sm sm:p-6 sm:pt-24"
     >
       <Motion.div
         initial={{ opacity: 0, scale: 0.96, y: 12 }}
@@ -46,10 +52,10 @@ function ProjectModalDialog({ project, initialImageIndex, onClose }) {
         exit={{ opacity: 0, scale: 0.96, y: 12 }}
         transition={{ duration: 0.22, ease: "easeOut" }}
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-white/15 bg-[#1b1a24] shadow-[0_32px_90px_rgba(0,0,0,0.75)]"
+        className="max-h-[84vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-white/15 bg-[#1b1a24] shadow-[0_32px_90px_rgba(0,0,0,0.75)]"
       >
         {/* Header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-white/10 bg-[#1b1a24]/95 px-5 py-4 backdrop-blur-md sm:px-7">
+        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-white/10 bg-[#1b1a24]/95 px-5 py-3.5 backdrop-blur-md sm:px-6">
           <div className="min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#d9a49c]">
               {project.category}
@@ -66,20 +72,20 @@ function ProjectModalDialog({ project, initialImageIndex, onClose }) {
             type="button"
             onClick={onClose}
             aria-label="Close project details"
-            className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-[#252431] text-[#d4d3e0] transition-colors hover:border-[#f8d49a]/50 hover:text-[#f8d49a]"
+            className="btn-hover-glow-dark inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-[#252431] text-[#d4d3e0]"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Showcase Preview */}
-        <div className="p-5 sm:p-7">
+        <div className="p-4 sm:p-6">
           {activeImage ? (
             <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#121118]">
               <img
                 src={activeImage.src}
                 alt={activeImage.alt}
-                className="max-h-[55vh] w-full object-contain"
+                className="max-h-[40vh] w-full object-contain"
               />
               {activeImage.caption && (
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 bg-[#171620] px-4 py-2.5 text-xs text-[#b4b3c0]">
@@ -182,7 +188,7 @@ function ProjectModalDialog({ project, initialImageIndex, onClose }) {
                     href={repoHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl border border-[#4a6278]/50 bg-[#22303e] px-4 py-2 text-xs font-semibold text-[#dbe7f3] hover:border-[#f8d49a]/50 hover:text-[#f8d49a]"
+                    className="btn-hover-glow-dark inline-flex items-center gap-2 rounded-xl border border-[#4a6278]/50 bg-[#22303e] px-4 py-2 text-xs font-semibold text-[#dbe7f3]"
                   >
                     <GitHubIcon className="h-3.5 w-3.5" />
                     <span>Code Repo</span>
@@ -193,7 +199,7 @@ function ProjectModalDialog({ project, initialImageIndex, onClose }) {
                     href={demoHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl border border-[#d88278]/40 bg-[#4b312d] px-4 py-2 text-xs font-semibold text-[#f5c7b8] hover:bg-[#5c3b36]"
+                    className="btn-hover-glow-dark inline-flex items-center gap-2 rounded-xl border border-[#d88278]/40 bg-[#4b312d] px-4 py-2 text-xs font-semibold text-[#f5c7b8]"
                   >
                     <ExternalLink className="h-3.5 w-3.5" />
                     <span>Live App</span>
@@ -213,7 +219,7 @@ export default function ProjectModal({
   initialImageIndex = 0,
   onClose,
 }) {
-  return (
+  const modalContent = (
     <AnimatePresence>
       {project && (
         <ProjectModalDialog
@@ -225,4 +231,10 @@ export default function ProjectModal({
       )}
     </AnimatePresence>
   );
+
+  if (typeof document === "undefined") {
+    return modalContent;
+  }
+
+  return createPortal(modalContent, document.body);
 }

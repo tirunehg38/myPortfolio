@@ -634,7 +634,7 @@ export default function ProjectCarousel3D({
                 handleStep(-1);
               }}
               aria-label="Previous project"
-              className="absolute left-0 top-1/2 z-[60] inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#f8d49a]/55 bg-[#121322]/90 text-[#f8d49a] shadow-[0_8px_24px_rgba(0,0,0,0.65),0_0_18px_rgba(248,212,154,0.18)] backdrop-blur-md transition-all hover:scale-105 hover:border-[#f8d49a] hover:bg-[#1c1d34] sm:left-2 sm:h-11 sm:w-11"
+              className="absolute left-0 top-1/2 z-[60] inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#f8d49a]/55 bg-[#121322]/90 text-[#f8d49a] shadow-[0_8px_24px_rgba(0,0,0,0.65),0_0_18px_rgba(248,212,154,0.18)] backdrop-blur-md transition-all duration-200 hover:scale-110 hover:border-[#f8d49a] hover:bg-gradient-to-br hover:from-[#f8d49a]/25 hover:via-[#d88278]/20 hover:to-[#8b5cf6]/25 hover:text-[#fbe0b3] hover:shadow-[0_10px_28px_rgba(248,212,154,0.38),0_0_20px_rgba(139,92,246,0.28)] sm:left-2 sm:h-11 sm:w-11"
             >
               <ChevronLeft className="h-4 w-4 sm:h-5 sm:w-5" />
             </button>
@@ -646,7 +646,7 @@ export default function ProjectCarousel3D({
                 handleStep(1);
               }}
               aria-label="Next project"
-              className="absolute right-0 top-1/2 z-[60] inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#f8d49a]/55 bg-[#121322]/90 text-[#f8d49a] shadow-[0_8px_24px_rgba(0,0,0,0.65),0_0_18px_rgba(248,212,154,0.18)] backdrop-blur-md transition-all hover:scale-105 hover:border-[#f8d49a] hover:bg-[#1c1d34] sm:right-2 sm:h-11 sm:w-11"
+              className="absolute right-0 top-1/2 z-[60] inline-flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-[#f8d49a]/55 bg-[#121322]/90 text-[#f8d49a] shadow-[0_8px_24px_rgba(0,0,0,0.65),0_0_18px_rgba(248,212,154,0.18)] backdrop-blur-md transition-all duration-200 hover:scale-110 hover:border-[#f8d49a] hover:bg-gradient-to-br hover:from-[#f8d49a]/25 hover:via-[#d88278]/20 hover:to-[#8b5cf6]/25 hover:text-[#fbe0b3] hover:shadow-[0_10px_28px_rgba(248,212,154,0.38),0_0_20px_rgba(139,92,246,0.28)] sm:right-2 sm:h-11 sm:w-11"
             >
               <ChevronRight className="h-4 w-4 sm:h-5 sm:w-5" />
             </button>

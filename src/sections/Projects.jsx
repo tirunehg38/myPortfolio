@@ -30,18 +30,8 @@ export default function Projects({
   return (
     <section
       id="projects"
-      className="relative overflow-x-clip bg-gradient-to-b from-[#0b0c18]/90 via-[#0e0f1f]/95 to-[#11111d]/90 py-16 sm:py-24"
+      className="relative overflow-x-clip bg-gradient-to-b from-transparent via-[#0e0f1f]/35 to-transparent py-16 sm:py-24"
     >
-      {/* Top & Bottom Soft Section Blending */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#17161e] to-transparent"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#17161e] to-transparent"
-      />
-
       {/* Purple & Gold Ambient Stage Lighting */}
       <div
         aria-hidden="true"

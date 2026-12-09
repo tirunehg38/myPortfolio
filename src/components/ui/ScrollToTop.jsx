@@ -18,7 +18,7 @@ export default function ScrollToTop() {
       href="#home"
       aria-label="Scroll back to top"
       className={cn(
-        "fixed bottom-4 right-4 z-40 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#1e2633]/90 text-[#f8d49a] shadow-[0_10px_28px_rgba(0,0,0,0.45)] backdrop-blur-md transition-all duration-200 hover:-translate-y-0.5 hover:border-[#f8d49a]/50 hover:bg-[#253040] sm:bottom-6 sm:right-6 sm:h-11 sm:w-11",
+        "btn-hover-glow-dark fixed bottom-4 right-4 z-40 inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-[#1e2633]/90 text-[#f8d49a] shadow-[0_10px_28px_rgba(0,0,0,0.45)] backdrop-blur-md sm:bottom-6 sm:right-6 sm:h-11 sm:w-11",
         visible
           ? "pointer-events-auto translate-y-0 opacity-100"
           : "pointer-events-none translate-y-3 opacity-0"

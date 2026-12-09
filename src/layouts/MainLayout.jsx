@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from "react";
 import Navbar from "../components/layout/Navbar";
 import Footer from "../components/layout/Footer";
+import InteractiveCursor from "../components/ui/InteractiveCursor";
 import ScrollToTop from "../components/ui/ScrollToTop";
 import { usePortfolioBootstrap } from "../hooks/usePortfolioData";
 
@@ -26,7 +27,7 @@ export default function MainLayout({ children }) {
   }, [settings?.siteTitle, settings?.metaDescription]);
 
   return (
-    <div className="relative flex min-h-screen flex-col text-[#f5f5f8]">
+    <div className="relative isolate flex min-h-screen flex-col text-[#f5f5f8]">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-[#f8d49a] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#17161e]"
@@ -44,7 +45,7 @@ export default function MainLayout({ children }) {
         settings={settings}
       />
 
-      <main id="main-content" className="flex-1">
+      <main id="main-content" className="relative z-10 flex-1">
         {children}
       </main>
 
@@ -55,6 +56,7 @@ export default function MainLayout({ children }) {
       />
 
       <ScrollToTop />
+      <InteractiveCursor />
     </div>
   );
 }

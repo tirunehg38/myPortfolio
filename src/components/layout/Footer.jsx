@@ -1,4 +1,4 @@
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import {
   ArrowUp,
   ArrowUpRight,
@@ -12,7 +12,6 @@ import {
   MapPin,
   Phone,
   Send,
-  ShieldCheck,
 } from "lucide-react";
 import Container from "../ui/Container";
 import {
@@ -208,7 +207,7 @@ export default function Footer({
   };
 
   return (
-    <footer className="relative overflow-hidden border-t border-white/10 bg-[#13121a]/95 text-[#b4b3c0]">
+    <footer className="relative z-10 overflow-hidden border-t border-white/10 bg-[#13121a]/95 text-[#b4b3c0]">
       {/* Subtle warm ambient top highlight */}
       <div
         aria-hidden="true"
@@ -259,7 +258,7 @@ export default function Footer({
                       rel="noopener noreferrer"
                       aria-label={item.label}
                       title={item.label}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#1e1d28] px-2.5 py-1 text-xs font-semibold text-[#e6e5f0] transition-all duration-150 hover:-translate-y-0.5 hover:border-[#f8d49a]/45 hover:bg-[#262534] hover:text-[#f8d49a]"
+                      className="btn-hover-glow-dark inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#1e1d28] px-2.5 py-1 text-xs font-semibold text-[#e6e5f0]"
                     >
                       <SocialPlatformIcon link={item} />
                       <span>{item.label}</span>
@@ -356,7 +355,7 @@ export default function Footer({
               <div className="pt-1">
                 <a
                   href={resolveSectionHref("#contact")}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#f8d49a] px-3.5 py-1.5 text-xs font-bold text-[#17161e] shadow-[0_8px_24px_rgba(248,212,154,0.2)] transition-all hover:bg-[#fbe0b3]"
+                  className="btn-hover-glow-gold inline-flex items-center gap-1.5 rounded-full bg-[#f8d49a] px-3.5 py-1.5 text-xs font-bold text-[#17161e] shadow-[0_8px_24px_rgba(248,212,154,0.2)]"
                 >
                   <Send className="h-3.5 w-3.5" />
                   <span>Send a Message</span>
@@ -381,19 +380,11 @@ export default function Footer({
           <div className="flex flex-wrap items-center gap-4">
             <a
               href={resolveSectionHref("#home")}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#1e1d28] px-3 py-1.5 font-medium text-[#d4d3e0] transition-colors hover:border-[#f8d49a]/40 hover:text-[#f8d49a]"
+              className="btn-hover-glow-dark inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-[#1e1d28] px-3 py-1.5 font-medium text-[#d4d3e0]"
             >
               <ArrowUp className="h-3.5 w-3.5" />
               <span>Back to top</span>
             </a>
-            <Link
-              to="/admin/login"
-              className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#7c7b8d] transition-colors hover:text-[#f8d49a]"
-              aria-label="Admin sign in"
-            >
-              <ShieldCheck className="h-3.5 w-3.5" />
-              <span>Admin</span>
-            </Link>
           </div>
         </div>
       </Container>
