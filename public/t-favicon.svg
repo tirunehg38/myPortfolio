@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#17161e"/>
+  <rect x="3.5" y="3.5" width="57" height="57" rx="11" fill="none" stroke="#f8d49a" stroke-width="3"/>
+  <text x="32" y="40"
+        fill="#f8d49a"
+        font-family="JetBrains Mono, monospace"
+        font-size="23"
+        font-weight="700"
+        text-anchor="middle">&lt;T/&gt;</text>
+</svg>
